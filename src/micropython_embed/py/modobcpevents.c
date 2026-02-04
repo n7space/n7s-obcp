@@ -31,13 +31,14 @@
 
 #if MICROPY_PY_OBCPEVENTS
 
+// Forward declaration, implementation to be provided by ASW
+void obcp_send_event(uint32_t event_id);
+
 // sendevent(event_id): send an event with the given integer ID
 static mp_obj_t obcpevents_sendevent(mp_obj_t event_id_obj) {
     mp_int_t event_id = mp_obj_get_int(event_id_obj);
     
-    // TODO: Implement your actual event sending logic here
-    // For now, this is a placeholder that just prints the event_id
-    mp_printf(&mp_plat_print, "Sending event with ID: %d\n", (int)event_id);
+    obcp_send_event(event_id);
     
     return mp_const_none;
 }
