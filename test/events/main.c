@@ -22,7 +22,9 @@ uint32_t events[MAX_EVENTS];
 
 void obcp_send_event(uint32_t event_id)
 {
-    events[events_count++] = event_id;
+    if (events_count < MAX_EVENTS) {
+        events[events_count++] = event_id;
+    }
 }
 
 void setUp(void)
