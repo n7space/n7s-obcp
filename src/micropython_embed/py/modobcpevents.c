@@ -28,12 +28,9 @@
 
 #include "py/obj.h"
 #include "py/runtime.h"
+#include "obcp_interface/obcpevents.h"
 
 #if MICROPY_PY_OBCPEVENTS
-
-// Forward declaration, implementation to be provided by ASW
-void obcp_send_event(uint32_t event_id);
-
 // sendevent(event_id): send an event with the given integer ID
 static mp_obj_t obcpevents_sendevent(mp_obj_t event_id_obj) {
     mp_int_t event_id = mp_obj_get_int(event_id_obj);
