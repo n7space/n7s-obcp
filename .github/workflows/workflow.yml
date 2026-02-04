@@ -12,5 +12,10 @@ jobs:
 
     steps:
     - uses: actions/checkout@v4
+    - name: Install dependencies
+      run: |
+        apt install xxd
+    - name: Build mpy-cross (for tests)
+      run: make mpy-cross
     - name: Functional check
-      run: make -C test test
+      run: make test

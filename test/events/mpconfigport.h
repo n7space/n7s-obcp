@@ -17,3 +17,5 @@
 #define MICROPY_PY_OBCPEVENTS                   (1)
 // To properly support uints used by events
 #define MICROPY_LONGINT_IMPL (MICROPY_LONGINT_IMPL_LONGLONG)
+// Enable loading/executing precompiled .mpy persistent code
+#define MICROPY_PERSISTENT_CODE_LOAD            (1)
