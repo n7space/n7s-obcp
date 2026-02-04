@@ -13,4 +13,7 @@
 #define MICROPY_ENABLE_COMPILER                 (1)
 #define MICROPY_ENABLE_GC                       (1)
 #define MICROPY_PY_GC                           (1)
+// To support events
 #define MICROPY_PY_OBCPEVENTS                   (1)
+// To properly support uints used by events
+#define MICROPY_LONGINT_IMPL (MICROPY_LONGINT_IMPL_LONGLONG)
