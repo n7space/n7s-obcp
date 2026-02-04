@@ -15,6 +15,14 @@ jobs:
       with:
         # Checkout submodules too (recursively) so tests and build can access them
         submodules: 'recursive'
+    - name: Cache micropython submodule
+      uses: actions/cache@v4
+      with:
+        # Cache the checked-out micropython sources to speed up builds
+        path: src/micropython
+        key: ${{ runner.os }}-micropython-${{ hashFiles('src/micropython/**') }}
+        restore-keys: |
+          ${{ runner.os }}-micropython-
     - name: Install dependencies
       run: |
         sudo apt install xxd
