@@ -7,7 +7,7 @@
 # This makefile would be replaced with your custom build system.
 
 EMBED_DIR = ../../src/micropython_embed
-PROG = embed
+PROG = app.out
 
 CFLAGS += -I.
 CFLAGS += -I$(EMBED_DIR)
