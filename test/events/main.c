@@ -29,7 +29,10 @@ void obcp_send_event(uint32_t event_id)
 
 void setUp(void)
 {
-	/* NOP */
+    events_count = 0;
+    for (uint32_t i = 0; i < MAX_EVENTS; ++i) {
+        events[i] = 0;
+    }
 }
 
 void tearDown(void)
