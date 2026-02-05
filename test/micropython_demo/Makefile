@@ -7,7 +7,9 @@
 # This makefile would be replaced with your custom build system.
 
 EMBED_DIR = ../../src/micropython_embed
-PROG = embed
+PROG = app.out
+
+.PHONY: test clean
 
 CFLAGS += -I.
 CFLAGS += -I$(EMBED_DIR)
@@ -17,6 +19,9 @@ CFLAGS += -Wall -Og -fno-common
 SRC += main.c
 SRC += $(wildcard $(EMBED_DIR)/*/*.c) $(wildcard $(EMBED_DIR)/*/*/*.c)
 OBJ += $(SRC:.c=.o)
+
+test: $(PROG) 
+	./$(PROG)
 
 $(PROG): $(OBJ)
 	$(CC) -o $@ $^

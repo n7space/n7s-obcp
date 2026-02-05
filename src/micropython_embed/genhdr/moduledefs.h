@@ -12,10 +12,19 @@ extern const struct _mp_obj_module_t mp_module_gc;
 #undef MODULE_DEF_GC
 #define MODULE_DEF_GC { MP_ROM_QSTR(MP_QSTR_gc), MP_ROM_PTR(&mp_module_gc) },
 
+#if MICROPY_PY_OBCPEVENTS
+extern const struct _mp_obj_module_t mp_module_obcpevents;
+#undef MODULE_DEF_OBCPEVENTS
+#define MODULE_DEF_OBCPEVENTS { MP_ROM_QSTR(MP_QSTR_obcpevents), MP_ROM_PTR(&mp_module_obcpevents) },
+#else
+#define MODULE_DEF_OBCPEVENTS
+#endif
+
 
 #define MICROPY_REGISTERED_MODULES \
     MODULE_DEF_BUILTINS \
     MODULE_DEF_GC \
+    MODULE_DEF_OBCPEVENTS \
     MODULE_DEF___MAIN__ \
 // MICROPY_REGISTERED_MODULES
 
