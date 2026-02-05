@@ -8,29 +8,11 @@
 #include "port/micropython_embed.h"
 #include "obcp_interface/obcpevents.h"
 #include "test_script.h"
-
-// Implementation of the necessary interfaces
-
-#define MAX_EVENTS 10
-
-uint32_t events_count = 0;
-uint32_t events[MAX_EVENTS];
-
-void obcp_send_event(uint32_t event_id)
-{
-    if (events_count < MAX_EVENTS)
-    {
-        events[events_count++] = event_id;
-    }
-}
+#include "../mocks/eventsink.h"
 
 void setUp(void)
 {
-    events_count = 0;
-    for (uint32_t i = 0; i < MAX_EVENTS; ++i)
-    {
-        events[i] = 0;
-    }
+    events_clear();
 }
 
 void tearDown(void)

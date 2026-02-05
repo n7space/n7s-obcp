@@ -8,100 +8,11 @@
 #include "port/micropython_embed.h"
 #include "obcp_interface/obcpdatapool.h"
 #include "test_script.h"
-#include <string.h>
-
-// Mock datapool implementation
-
-#define MAX_DATAPOOL_ENTRIES 100
-
-typedef struct {
-    uint32_t id;
-    enum {
-        DATAPOOL_TYPE_INT,
-        DATAPOOL_TYPE_FLOAT,
-        DATAPOOL_TYPE_BOOL
-    } type;
-    union {
-        int32_t int_value;
-        float float_value;
-        bool bool_value;
-    } value;
-} datapool_entry_t;
-
-static datapool_entry_t datapool[MAX_DATAPOOL_ENTRIES];
-static uint32_t datapool_count = 0;
-
-static datapool_entry_t* find_or_create_entry(uint32_t id, int type) {
-    // Find existing entry
-    for (uint32_t i = 0; i < datapool_count; ++i) {
-        if (datapool[i].id == id) {
-            return &datapool[i];
-        }
-    }
-    
-    // Create new entry
-    if (datapool_count < MAX_DATAPOOL_ENTRIES) {
-        datapool_entry_t* entry = &datapool[datapool_count++];
-        entry->id = id;
-        entry->type = type;
-        return entry;
-    }
-    
-    return NULL;
-}
-
-int32_t obcp_read_int_parameter(uint32_t id) {
-    datapool_entry_t* entry = find_or_create_entry(id, DATAPOOL_TYPE_INT);
-    if (entry && entry->type == DATAPOOL_TYPE_INT) {
-        return entry->value.int_value;
-    }
-    return 0;
-}
-
-void obcp_write_int_parameter(uint32_t id, int32_t value) {
-    datapool_entry_t* entry = find_or_create_entry(id, DATAPOOL_TYPE_INT);
-    if (entry) {
-        entry->type = DATAPOOL_TYPE_INT;
-        entry->value.int_value = value;
-    }
-}
-
-float obcp_read_float_parameter(uint32_t id) {
-    datapool_entry_t* entry = find_or_create_entry(id, DATAPOOL_TYPE_FLOAT);
-    if (entry && entry->type == DATAPOOL_TYPE_FLOAT) {
-        return entry->value.float_value;
-    }
-    return 0.0f;
-}
-
-void obcp_write_float_parameter(uint32_t id, float value) {
-    datapool_entry_t* entry = find_or_create_entry(id, DATAPOOL_TYPE_FLOAT);
-    if (entry) {
-        entry->type = DATAPOOL_TYPE_FLOAT;
-        entry->value.float_value = value;
-    }
-}
-
-bool obcp_read_bool_parameter(uint32_t id) {
-    datapool_entry_t* entry = find_or_create_entry(id, DATAPOOL_TYPE_BOOL);
-    if (entry && entry->type == DATAPOOL_TYPE_BOOL) {
-        return entry->value.bool_value;
-    }
-    return false;
-}
-
-void obcp_write_bool_parameter(uint32_t id, bool value) {
-    datapool_entry_t* entry = find_or_create_entry(id, DATAPOOL_TYPE_BOOL);
-    if (entry) {
-        entry->type = DATAPOOL_TYPE_BOOL;
-        entry->value.bool_value = value;
-    }
-}
+#include "../mocks/datapool.h"
 
 void setUp(void)
 {
-    datapool_count = 0;
-    memset(datapool, 0, sizeof(datapool));
+    datapool_clear();
 }
 
 void tearDown(void)
