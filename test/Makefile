@@ -1,5 +1,5 @@
 # List of test directories
-TEST_DIRS = events
+TEST_DIRS = events datapool
 
 .PHONY: all clean test $(TEST_DIRS)
 
