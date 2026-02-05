@@ -26,12 +26,12 @@ extern uint32_t datapool_count;
 
 datapool_entry_t* datapool_find_or_create_entry(uint32_t id, int type);
 
-int32_t obcp_read_int_parameter(uint32_t id);
-void obcp_write_int_parameter(uint32_t id, int32_t value);
-float obcp_read_float_parameter(uint32_t id);
-void obcp_write_float_parameter(uint32_t id, float value);
-bool obcp_read_bool_parameter(uint32_t id);
-void obcp_write_bool_parameter(uint32_t id, bool value);
+bool obcp_read_int_parameter(uint32_t id, int32_t* value);
+bool obcp_write_int_parameter(uint32_t id, int32_t value);
+bool obcp_read_float_parameter(uint32_t id, float* value);
+bool obcp_write_float_parameter(uint32_t id, float value);
+bool obcp_read_bool_parameter(uint32_t id, bool* value);
+bool obcp_write_bool_parameter(uint32_t id, bool value);
 
 void datapool_clear();
 

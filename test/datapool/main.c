@@ -41,7 +41,9 @@ void test_intparameter()
     mp_embed_deinit();
     
     // C verifies the result (42 + 10 = 52)
-    TEST_ASSERT_EQUAL(52, obcp_read_int_parameter(1));
+    int32_t result;
+    TEST_ASSERT_TRUE(obcp_read_int_parameter(1, &result));
+    TEST_ASSERT_EQUAL(52, result);
 }
 
 void test_floatparameter()
@@ -61,7 +63,9 @@ void test_floatparameter()
     mp_embed_deinit();
     
     // C verifies the result (1.718 + 1.0 = 2.718)
-    TEST_ASSERT_FLOAT_WITHIN(0.01f, 2.718f, obcp_read_float_parameter(4));
+    float result;
+    TEST_ASSERT_TRUE(obcp_read_float_parameter(4, &result));
+    TEST_ASSERT_FLOAT_WITHIN(0.01f, 2.718f, result);
 }
 
 void test_boolparameter()
@@ -81,7 +85,9 @@ void test_boolparameter()
     mp_embed_deinit();
     
     // C verifies the result (NOT false = true)
-    TEST_ASSERT_TRUE(obcp_read_bool_parameter(6));
+    bool result;
+    TEST_ASSERT_TRUE(obcp_read_bool_parameter(6, &result));
+    TEST_ASSERT_TRUE(result);
 }
 
 typedef enum {
@@ -118,7 +124,9 @@ void test_enumValues()
     mp_embed_deinit();
     
     // C verifies the result: should be MODE_ACTIVE (1)
-    TEST_ASSERT_EQUAL(MODE_ACTIVE, (Test_Modes_Enum)obcp_read_int_parameter(10));
+    int32_t mode;
+    TEST_ASSERT_TRUE(obcp_read_int_parameter(10, &mode));
+    TEST_ASSERT_EQUAL(MODE_ACTIVE, (Test_Modes_Enum)mode);
 }
 
 void test_mockDatapool()
@@ -149,9 +157,14 @@ void test_mockDatapool()
     mp_embed_deinit();
     
     // Verify computed values
-    TEST_ASSERT_FLOAT_WITHIN(0.01f, 22.5f, obcp_read_float_parameter(23));  // avg_temp
-    TEST_ASSERT_FLOAT_WITHIN(0.1f, 110.0f, obcp_read_float_parameter(24));  // new_pressure
-    TEST_ASSERT_EQUAL(6, obcp_read_int_parameter(25));                      // new_count
+    float avg_temp, new_pressure;
+    int32_t new_count;
+    TEST_ASSERT_TRUE(obcp_read_float_parameter(23, &avg_temp));
+    TEST_ASSERT_FLOAT_WITHIN(0.01f, 22.5f, avg_temp);
+    TEST_ASSERT_TRUE(obcp_read_float_parameter(24, &new_pressure));
+    TEST_ASSERT_FLOAT_WITHIN(0.1f, 110.0f, new_pressure);
+    TEST_ASSERT_TRUE(obcp_read_int_parameter(25, &new_count));
+    TEST_ASSERT_EQUAL(6, new_count);
 }
 
 void test_precompiledDatapool()
@@ -162,9 +175,15 @@ void test_precompiledDatapool()
     mp_embed_deinit();
     
     // Verify values written by precompiled script
-    TEST_ASSERT_EQUAL(42, obcp_read_int_parameter(100));
-    TEST_ASSERT_FLOAT_WITHIN(0.01f, 3.14f, obcp_read_float_parameter(101));
-    TEST_ASSERT_TRUE(obcp_read_bool_parameter(102));
+    int32_t int_val;
+    float float_val;
+    bool bool_val;
+    TEST_ASSERT_TRUE(obcp_read_int_parameter(100, &int_val));
+    TEST_ASSERT_EQUAL(42, int_val);
+    TEST_ASSERT_TRUE(obcp_read_float_parameter(101, &float_val));
+    TEST_ASSERT_FLOAT_WITHIN(0.01f, 3.14f, float_val);
+    TEST_ASSERT_TRUE(obcp_read_bool_parameter(102, &bool_val));
+    TEST_ASSERT_TRUE(bool_val);
 }
 
 int main()
