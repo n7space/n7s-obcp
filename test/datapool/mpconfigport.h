@@ -14,7 +14,7 @@
 #define MICROPY_ENABLE_GC                       (1)
 #define MICROPY_PY_GC                           (1)
 // To support datapool
-#define MICROPY_PY_DATAPOOL                     (1)
+#define MICROPY_PY_OBCPDATAPOOL                 (1)
 // To properly support uints used by datapool
 #define MICROPY_LONGINT_IMPL (MICROPY_LONGINT_IMPL_LONGLONG)
 // Enable loading/executing precompiled .mpy persistent code

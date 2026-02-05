@@ -28,9 +28,11 @@
 
 #include "py/obj.h"
 #include "py/runtime.h"
-#include "obcp_interface/obcpevents.h"
 
 #if MICROPY_PY_OBCPEVENTS
+
+#include "obcp_interface/obcpevents.h"
+
 // sendevent(event_id): send an event with the given integer ID
 static mp_obj_t obcpevents_sendevent(mp_obj_t event_id_obj) {
     mp_int_t event_id = mp_obj_get_uint(event_id_obj);

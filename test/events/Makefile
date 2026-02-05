@@ -35,8 +35,8 @@ OBJ += $(SRC:.c=.o)
 # Ensure the generated header is created before compiling main.c (which includes it)
 main.o: test_script.h
 
-
-$(PROG): $(OBJ)
+# Any change in defines requires regeneration of the base library
+$(PROG): clean $(OBJ)
 	$(CC) -o $@ $^
 
 test_script.mpy: test_script.py

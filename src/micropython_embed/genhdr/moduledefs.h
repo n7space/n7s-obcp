@@ -20,7 +20,7 @@ extern const struct _mp_obj_module_t mp_module_obcpevents;
 #define MODULE_DEF_OBCPEVENTS
 #endif
 
-#if MICROPY_PY_DATAPOOL
+#if MICROPY_PY_OBCPDATAPOOL
 extern const struct _mp_obj_module_t mp_module_obcpdatapool;
 #undef MODULE_DEF_OBCPDATAPOOL
 #define MODULE_DEF_OBCPDATAPOOL { MP_ROM_QSTR(MP_QSTR_obcpdatapool), MP_ROM_PTR(&mp_module_obcpdatapool) },

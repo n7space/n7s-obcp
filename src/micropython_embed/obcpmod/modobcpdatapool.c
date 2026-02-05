@@ -28,9 +28,10 @@
 
 #include "py/obj.h"
 #include "py/runtime.h"
-#include "obcp_interface/obcpdatapool.h"
 
-#if MICROPY_PY_DATAPOOL
+#if MICROPY_PY_OBCPDATAPOOL
+
+#include "obcp_interface/obcpdatapool.h"
 
 // readintparameter(id): read an integer parameter with the given ID
 static mp_obj_t obcpdatapool_readintparameter(mp_obj_t id_obj) {
@@ -102,4 +103,4 @@ const mp_obj_module_t mp_module_obcpdatapool = {
 
 MP_REGISTER_MODULE(MP_QSTR_obcpdatapool, mp_module_obcpdatapool);
 
-#endif // MICROPY_PY_DATAPOOL
+#endif // MICROPY_PY_OBCPDATAPOOL
