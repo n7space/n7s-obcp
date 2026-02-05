@@ -1,3 +1,7 @@
+# Generated embed port
+src/build-embed
+src/micropython_embed
+
 # Prerequisites
 *.d
 
