@@ -65,6 +65,6 @@ bool obcp_send_packet(const uint32_t channel, const uint32_t length, const char 
  * @return true if a packet was successfully received and written to 'data'; false if the
  *         operation timed out or an error occurred.
  */
-bool obcp_receive_packet(const uint32_t channel, const uint32_t *length, const char *data, uint32_t timeout_miliseconds);
+bool obcp_receive_packet(const uint32_t channel, uint32_t *length, char *data, uint32_t timeout_miliseconds);
 
 #endif
