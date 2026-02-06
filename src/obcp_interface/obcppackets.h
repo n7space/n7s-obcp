@@ -27,7 +27,7 @@ bool obcp_is_packet_available(const uint32_t channel);
  * @return true if a channel with an available packet was found;
  *         false if no packets are available.
  */
-bool obcp_get_channel_with_packet_available(const uint32_t *channel);
+bool obcp_get_channel_with_packet_available(uint32_t *channel);
 
 /**
  * @brief Determine whether a packet can be sent on the given channel.
