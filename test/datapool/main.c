@@ -31,15 +31,15 @@ void test_intparameter()
         "value = obcpdatapool.readintparameter(1)\n"
         "result = value + 10\n"
         "obcpdatapool.writeintparameter(1, result)\n";
-    
+
     // C sets initial value
     obcp_write_int_parameter(1, 42);
-    
+
     int stack_top;
     mp_embed_init(&heap[0], sizeof(heap), &stack_top);
     mp_embed_exec_str(script);
     mp_embed_deinit();
-    
+
     // C verifies the result (42 + 10 = 52)
     int32_t result;
     TEST_ASSERT_TRUE(obcp_read_int_parameter(1, &result));
@@ -53,15 +53,15 @@ void test_floatparameter()
         "value = obcpdatapool.readfloatparameter(4)\n"
         "result = value + 1.0\n"
         "obcpdatapool.writefloatparameter(4, result)\n";
-    
+
     // C sets initial value
     obcp_write_float_parameter(4, 1.718f);
-    
+
     int stack_top;
     mp_embed_init(&heap[0], sizeof(heap), &stack_top);
     mp_embed_exec_str(script);
     mp_embed_deinit();
-    
+
     // C verifies the result (1.718 + 1.0 = 2.718)
     float result;
     TEST_ASSERT_TRUE(obcp_read_float_parameter(4, &result));
@@ -75,22 +75,23 @@ void test_boolparameter()
         "value = obcpdatapool.readboolparameter(6)\n"
         "result = not value\n"
         "obcpdatapool.writeboolparameter(6, result)\n";
-    
+
     // C sets initial value
     obcp_write_bool_parameter(6, false);
-    
+
     int stack_top;
     mp_embed_init(&heap[0], sizeof(heap), &stack_top);
     mp_embed_exec_str(script);
     mp_embed_deinit();
-    
+
     // C verifies the result (NOT false = true)
     bool result;
     TEST_ASSERT_TRUE(obcp_read_bool_parameter(6, &result));
     TEST_ASSERT_TRUE(result);
 }
 
-typedef enum {
+typedef enum
+{
     MODE_IDLE = 0,
     MODE_ACTIVE = 1,
     MODE_ERROR = 2
@@ -114,15 +115,15 @@ void test_enumValues()
         "else:\n"
         "    new_mode = MODE_IDLE\n"
         "obcpdatapool.writeintparameter(10, new_mode)\n";
-    
+
     // C sets initial value
     obcp_write_int_parameter(10, (int)MODE_IDLE);
-    
+
     int stack_top;
     mp_embed_init(&heap[0], sizeof(heap), &stack_top);
     mp_embed_exec_str(script);
     mp_embed_deinit();
-    
+
     // C verifies the result: should be MODE_ACTIVE (1)
     int32_t mode;
     TEST_ASSERT_TRUE(obcp_read_int_parameter(10, &mode));
@@ -145,17 +146,17 @@ void test_mockDatapool()
         "obcpdatapool.writefloatparameter(23, avg_temp)\n"
         "obcpdatapool.writefloatparameter(24, new_pressure)\n"
         "obcpdatapool.writeintparameter(25, new_count)\n";
-    
+
     // Initialize datapool with initial values
     obcp_write_float_parameter(20, 20.0f);  // temp
     obcp_write_float_parameter(21, 100.0f); // pressure
     obcp_write_int_parameter(22, 5);        // count
-    
+
     int stack_top;
     mp_embed_init(&heap[0], sizeof(heap), &stack_top);
     mp_embed_exec_str(script);
     mp_embed_deinit();
-    
+
     // Verify computed values
     float avg_temp, new_pressure;
     int32_t new_count;
@@ -173,7 +174,7 @@ void test_precompiledDatapool()
     mp_embed_init(&heap[0], sizeof(heap), &stack_top);
     mp_embed_exec_mpy(test_script_mpy, test_script_mpy_len);
     mp_embed_deinit();
-    
+
     // Verify values written by precompiled script
     int32_t int_val;
     float float_val;
@@ -188,11 +189,11 @@ void test_precompiledDatapool()
 
 void test_exceptionisthrownonfailedaccess()
 {
-
-    for (uint32_t i = 0; i < MAX_DATAPOOL_ENTRIES; i++) {
+    for (uint32_t i = 0; i < MAX_DATAPOOL_ENTRIES; i++)
+    {
         TEST_ASSERT_TRUE(obcp_write_int_parameter(i, i * 10));
     }
-    
+
     static const char *script =
         "import obcpdatapool\n"
         "exception_caught = False\n"
@@ -207,12 +208,12 @@ void test_exceptionisthrownonfailedaccess()
         "if not exception_caught:\n"
         "    # If no exception was caught, write a different value\n"
         "    obcpdatapool.writeintparameter(0, 99999)\n";
-    
+
     int stack_top;
     mp_embed_init(&heap[0], sizeof(heap), &stack_top);
     mp_embed_exec_str(script);
     mp_embed_deinit();
-    
+
     // Verify that the exception was caught by checking parameter 0 was set to 12345
     int32_t result;
     TEST_ASSERT_TRUE(obcp_read_int_parameter(0, &result));

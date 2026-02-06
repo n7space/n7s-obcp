@@ -31,10 +31,12 @@
 #include "obcp_interface/obcpdatapool.h"
 
 // readintparameter(id): read an integer parameter with the given ID
-static mp_obj_t obcpdatapool_readintparameter(mp_obj_t id_obj) {
+static mp_obj_t obcpdatapool_readintparameter(mp_obj_t id_obj)
+{
     mp_uint_t id = mp_obj_get_uint(id_obj);
     int32_t value;
-    if (!obcp_read_int_parameter(id, &value)) {
+    if (!obcp_read_int_parameter(id, &value))
+    {
         mp_raise_msg(&mp_type_RuntimeError, "datapool access failed");
     }
     return mp_obj_new_int(value);
@@ -42,10 +44,12 @@ static mp_obj_t obcpdatapool_readintparameter(mp_obj_t id_obj) {
 static MP_DEFINE_CONST_FUN_OBJ_1(obcpdatapool_readintparameter_obj, obcpdatapool_readintparameter);
 
 // writeintparameter(id, value): write an integer parameter with the given ID
-static mp_obj_t obcpdatapool_writeintparameter(mp_obj_t id_obj, mp_obj_t value_obj) {
+static mp_obj_t obcpdatapool_writeintparameter(mp_obj_t id_obj, mp_obj_t value_obj)
+{
     mp_uint_t id = mp_obj_get_uint(id_obj);
     mp_int_t value = mp_obj_get_int(value_obj);
-    if (!obcp_write_int_parameter(id, value)) {
+    if (!obcp_write_int_parameter(id, value))
+    {
         mp_raise_msg(&mp_type_RuntimeError, "datapool access failed");
     }
     return mp_const_none;
@@ -53,10 +57,12 @@ static mp_obj_t obcpdatapool_writeintparameter(mp_obj_t id_obj, mp_obj_t value_o
 static MP_DEFINE_CONST_FUN_OBJ_2(obcpdatapool_writeintparameter_obj, obcpdatapool_writeintparameter);
 
 // readfloatparameter(id): read a float parameter with the given ID
-static mp_obj_t obcpdatapool_readfloatparameter(mp_obj_t id_obj) {
+static mp_obj_t obcpdatapool_readfloatparameter(mp_obj_t id_obj)
+{
     mp_uint_t id = mp_obj_get_uint(id_obj);
     float value;
-    if (!obcp_read_float_parameter(id, &value)) {
+    if (!obcp_read_float_parameter(id, &value))
+    {
         mp_raise_msg(&mp_type_RuntimeError, "datapool access failed");
     }
     return mp_obj_new_float(value);
@@ -64,10 +70,12 @@ static mp_obj_t obcpdatapool_readfloatparameter(mp_obj_t id_obj) {
 static MP_DEFINE_CONST_FUN_OBJ_1(obcpdatapool_readfloatparameter_obj, obcpdatapool_readfloatparameter);
 
 // writefloatparameter(id, value): write a float parameter with the given ID
-static mp_obj_t obcpdatapool_writefloatparameter(mp_obj_t id_obj, mp_obj_t value_obj) {
+static mp_obj_t obcpdatapool_writefloatparameter(mp_obj_t id_obj, mp_obj_t value_obj)
+{
     mp_uint_t id = mp_obj_get_uint(id_obj);
     mp_float_t value = mp_obj_get_float(value_obj);
-    if (!obcp_write_float_parameter(id, value)) {
+    if (!obcp_write_float_parameter(id, value))
+    {
         mp_raise_msg(&mp_type_RuntimeError, "datapool access failed");
     }
     return mp_const_none;
@@ -75,10 +83,12 @@ static mp_obj_t obcpdatapool_writefloatparameter(mp_obj_t id_obj, mp_obj_t value
 static MP_DEFINE_CONST_FUN_OBJ_2(obcpdatapool_writefloatparameter_obj, obcpdatapool_writefloatparameter);
 
 // readboolparameter(id): read a boolean parameter with the given ID
-static mp_obj_t obcpdatapool_readboolparameter(mp_obj_t id_obj) {
+static mp_obj_t obcpdatapool_readboolparameter(mp_obj_t id_obj)
+{
     mp_uint_t id = mp_obj_get_uint(id_obj);
     bool value;
-    if (!obcp_read_bool_parameter(id, &value)) {
+    if (!obcp_read_bool_parameter(id, &value))
+    {
         mp_raise_msg(&mp_type_RuntimeError, "datapool access failed");
     }
     return mp_obj_new_bool(value);
@@ -86,10 +96,12 @@ static mp_obj_t obcpdatapool_readboolparameter(mp_obj_t id_obj) {
 static MP_DEFINE_CONST_FUN_OBJ_1(obcpdatapool_readboolparameter_obj, obcpdatapool_readboolparameter);
 
 // writeboolparameter(id, value): write a boolean parameter with the given ID
-static mp_obj_t obcpdatapool_writeboolparameter(mp_obj_t id_obj, mp_obj_t value_obj) {
+static mp_obj_t obcpdatapool_writeboolparameter(mp_obj_t id_obj, mp_obj_t value_obj)
+{
     mp_uint_t id = mp_obj_get_uint(id_obj);
     bool value = mp_obj_is_true(value_obj);
-    if (!obcp_write_bool_parameter(id, value)) {
+    if (!obcp_write_bool_parameter(id, value))
+    {
         mp_raise_msg(&mp_type_RuntimeError, "datapool access failed");
     }
     return mp_const_none;
@@ -97,19 +109,19 @@ static mp_obj_t obcpdatapool_writeboolparameter(mp_obj_t id_obj, mp_obj_t value_
 static MP_DEFINE_CONST_FUN_OBJ_2(obcpdatapool_writeboolparameter_obj, obcpdatapool_writeboolparameter);
 
 static const mp_rom_map_elem_t obcpdatapool_module_globals_table[] = {
-    { MP_ROM_QSTR(MP_QSTR___name__), MP_ROM_QSTR(MP_QSTR_obcpdatapool) },
-    { MP_ROM_QSTR(MP_QSTR_readintparameter), MP_ROM_PTR(&obcpdatapool_readintparameter_obj) },
-    { MP_ROM_QSTR(MP_QSTR_writeintparameter), MP_ROM_PTR(&obcpdatapool_writeintparameter_obj) },
-    { MP_ROM_QSTR(MP_QSTR_readfloatparameter), MP_ROM_PTR(&obcpdatapool_readfloatparameter_obj) },
-    { MP_ROM_QSTR(MP_QSTR_writefloatparameter), MP_ROM_PTR(&obcpdatapool_writefloatparameter_obj) },
-    { MP_ROM_QSTR(MP_QSTR_readboolparameter), MP_ROM_PTR(&obcpdatapool_readboolparameter_obj) },
-    { MP_ROM_QSTR(MP_QSTR_writeboolparameter), MP_ROM_PTR(&obcpdatapool_writeboolparameter_obj) },
+    {MP_ROM_QSTR(MP_QSTR___name__), MP_ROM_QSTR(MP_QSTR_obcpdatapool)},
+    {MP_ROM_QSTR(MP_QSTR_readintparameter), MP_ROM_PTR(&obcpdatapool_readintparameter_obj)},
+    {MP_ROM_QSTR(MP_QSTR_writeintparameter), MP_ROM_PTR(&obcpdatapool_writeintparameter_obj)},
+    {MP_ROM_QSTR(MP_QSTR_readfloatparameter), MP_ROM_PTR(&obcpdatapool_readfloatparameter_obj)},
+    {MP_ROM_QSTR(MP_QSTR_writefloatparameter), MP_ROM_PTR(&obcpdatapool_writefloatparameter_obj)},
+    {MP_ROM_QSTR(MP_QSTR_readboolparameter), MP_ROM_PTR(&obcpdatapool_readboolparameter_obj)},
+    {MP_ROM_QSTR(MP_QSTR_writeboolparameter), MP_ROM_PTR(&obcpdatapool_writeboolparameter_obj)},
 };
 
 static MP_DEFINE_CONST_DICT(obcpdatapool_module_globals, obcpdatapool_module_globals_table);
 
 const mp_obj_module_t mp_module_obcpdatapool = {
-    .base = { &mp_type_module },
+    .base = {&mp_type_module},
     .globals = (mp_obj_dict_t *)&obcpdatapool_module_globals,
 };
 

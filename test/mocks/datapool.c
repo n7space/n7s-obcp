@@ -4,40 +4,49 @@
 datapool_entry_t datapool[MAX_DATAPOOL_ENTRIES];
 uint32_t datapool_count = 0;
 
-datapool_entry_t* datapool_find_or_create_entry(uint32_t id, int type) {
+datapool_entry_t *datapool_find_or_create_entry(uint32_t id, int type)
+{
     // Find existing entry
-    for (uint32_t i = 0; i < datapool_count; ++i) {
-        if (datapool[i].id == id) {
+    for (uint32_t i = 0; i < datapool_count; ++i)
+    {
+        if (datapool[i].id == id)
+        {
             return &datapool[i];
         }
     }
-    
+
     // Create new entry
-    if (datapool_count < MAX_DATAPOOL_ENTRIES) {
-        datapool_entry_t* entry = &datapool[datapool_count++];
+    if (datapool_count < MAX_DATAPOOL_ENTRIES)
+    {
+        datapool_entry_t *entry = &datapool[datapool_count++];
         entry->id = id;
         entry->type = type;
         return entry;
     }
-    
+
     return NULL;
 }
 
-bool obcp_read_int_parameter(uint32_t id, int32_t* value) {
-    if (value == NULL) {
+bool obcp_read_int_parameter(uint32_t id, int32_t *value)
+{
+    if (value == NULL)
+    {
         return false;
     }
-    datapool_entry_t* entry = datapool_find_or_create_entry(id, DATAPOOL_TYPE_INT);
-    if (entry && entry->type == DATAPOOL_TYPE_INT) {
+    datapool_entry_t *entry = datapool_find_or_create_entry(id, DATAPOOL_TYPE_INT);
+    if (entry && entry->type == DATAPOOL_TYPE_INT)
+    {
         *value = entry->value.int_value;
         return true;
     }
     return false;
 }
 
-bool obcp_write_int_parameter(uint32_t id, int32_t value) {
-    datapool_entry_t* entry = datapool_find_or_create_entry(id, DATAPOOL_TYPE_INT);
-    if (entry) {
+bool obcp_write_int_parameter(uint32_t id, int32_t value)
+{
+    datapool_entry_t *entry = datapool_find_or_create_entry(id, DATAPOOL_TYPE_INT);
+    if (entry)
+    {
         entry->type = DATAPOOL_TYPE_INT;
         entry->value.int_value = value;
         return true;
@@ -45,21 +54,26 @@ bool obcp_write_int_parameter(uint32_t id, int32_t value) {
     return false;
 }
 
-bool obcp_read_float_parameter(uint32_t id, float* value) {
-    if (value == NULL) {
+bool obcp_read_float_parameter(uint32_t id, float *value)
+{
+    if (value == NULL)
+    {
         return false;
     }
-    datapool_entry_t* entry = datapool_find_or_create_entry(id, DATAPOOL_TYPE_FLOAT);
-    if (entry && entry->type == DATAPOOL_TYPE_FLOAT) {
+    datapool_entry_t *entry = datapool_find_or_create_entry(id, DATAPOOL_TYPE_FLOAT);
+    if (entry && entry->type == DATAPOOL_TYPE_FLOAT)
+    {
         *value = entry->value.float_value;
         return true;
     }
     return false;
 }
 
-bool obcp_write_float_parameter(uint32_t id, float value) {
-    datapool_entry_t* entry = datapool_find_or_create_entry(id, DATAPOOL_TYPE_FLOAT);
-    if (entry) {
+bool obcp_write_float_parameter(uint32_t id, float value)
+{
+    datapool_entry_t *entry = datapool_find_or_create_entry(id, DATAPOOL_TYPE_FLOAT);
+    if (entry)
+    {
         entry->type = DATAPOOL_TYPE_FLOAT;
         entry->value.float_value = value;
         return true;
@@ -67,21 +81,26 @@ bool obcp_write_float_parameter(uint32_t id, float value) {
     return false;
 }
 
-bool obcp_read_bool_parameter(uint32_t id, bool* value) {
-    if (value == NULL) {
+bool obcp_read_bool_parameter(uint32_t id, bool *value)
+{
+    if (value == NULL)
+    {
         return false;
     }
-    datapool_entry_t* entry = datapool_find_or_create_entry(id, DATAPOOL_TYPE_BOOL);
-    if (entry && entry->type == DATAPOOL_TYPE_BOOL) {
+    datapool_entry_t *entry = datapool_find_or_create_entry(id, DATAPOOL_TYPE_BOOL);
+    if (entry && entry->type == DATAPOOL_TYPE_BOOL)
+    {
         *value = entry->value.bool_value;
         return true;
     }
     return false;
 }
 
-bool obcp_write_bool_parameter(uint32_t id, bool value) {
-    datapool_entry_t* entry = datapool_find_or_create_entry(id, DATAPOOL_TYPE_BOOL);
-    if (entry) {
+bool obcp_write_bool_parameter(uint32_t id, bool value)
+{
+    datapool_entry_t *entry = datapool_find_or_create_entry(id, DATAPOOL_TYPE_BOOL);
+    if (entry)
+    {
         entry->type = DATAPOOL_TYPE_BOOL;
         entry->value.bool_value = value;
         return true;

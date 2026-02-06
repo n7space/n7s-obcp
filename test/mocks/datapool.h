@@ -7,14 +7,17 @@
 
 #define MAX_DATAPOOL_ENTRIES 10
 
-typedef struct {
+typedef struct
+{
     uint32_t id;
-    enum {
+    enum
+    {
         DATAPOOL_TYPE_INT,
         DATAPOOL_TYPE_FLOAT,
         DATAPOOL_TYPE_BOOL
     } type;
-    union {
+    union
+    {
         int32_t int_value;
         float float_value;
         bool bool_value;
@@ -24,13 +27,13 @@ typedef struct {
 extern datapool_entry_t datapool[MAX_DATAPOOL_ENTRIES];
 extern uint32_t datapool_count;
 
-datapool_entry_t* datapool_find_or_create_entry(uint32_t id, int type);
+datapool_entry_t *datapool_find_or_create_entry(uint32_t id, int type);
 
-bool obcp_read_int_parameter(uint32_t id, int32_t* value);
+bool obcp_read_int_parameter(uint32_t id, int32_t *value);
 bool obcp_write_int_parameter(uint32_t id, int32_t value);
-bool obcp_read_float_parameter(uint32_t id, float* value);
+bool obcp_read_float_parameter(uint32_t id, float *value);
 bool obcp_write_float_parameter(uint32_t id, float value);
-bool obcp_read_bool_parameter(uint32_t id, bool* value);
+bool obcp_read_bool_parameter(uint32_t id, bool *value);
 bool obcp_write_bool_parameter(uint32_t id, bool value);
 
 void datapool_clear();

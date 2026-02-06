@@ -23,13 +23,13 @@ static const char *example_2 =
     "print('run GC collect')\n"
     "gc.collect()\n"
     "\n"
-    "print('finish')\n"
-    ;
+    "print('finish')\n";
 
 // This array is the MicroPython GC heap.
 static char heap[8 * 1024];
 
-int main() {
+int main()
+{
     // Initialise MicroPython.
     //
     // Note: &stack_top below should be good enough for many cases.

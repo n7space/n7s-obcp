@@ -31,25 +31,25 @@
 #include "obcp_interface/obcpevents.h"
 
 // sendevent(event_id): send an event with the given integer ID
-static mp_obj_t obcpevents_sendevent(mp_obj_t event_id_obj) {
+static mp_obj_t obcpevents_sendevent(mp_obj_t event_id_obj)
+{
     mp_uint_t event_id = mp_obj_get_uint(event_id_obj);
-    
-    // Cast to uint32_t for the C function
+
     obcp_send_event(event_id);
-    
+
     return mp_const_none;
 }
 static MP_DEFINE_CONST_FUN_OBJ_1(obcpevents_sendevent_obj, obcpevents_sendevent);
 
 static const mp_rom_map_elem_t obcpevents_module_globals_table[] = {
-    { MP_ROM_QSTR(MP_QSTR___name__), MP_ROM_QSTR(MP_QSTR_obcpevents) },
-    { MP_ROM_QSTR(MP_QSTR_sendevent), MP_ROM_PTR(&obcpevents_sendevent_obj) },
+    {MP_ROM_QSTR(MP_QSTR___name__), MP_ROM_QSTR(MP_QSTR_obcpevents)},
+    {MP_ROM_QSTR(MP_QSTR_sendevent), MP_ROM_PTR(&obcpevents_sendevent_obj)},
 };
 
 static MP_DEFINE_CONST_DICT(obcpevents_module_globals, obcpevents_module_globals_table);
 
 const mp_obj_module_t mp_module_obcpevents = {
-    .base = { &mp_type_module },
+    .base = {&mp_type_module},
     .globals = (mp_obj_dict_t *)&obcpevents_module_globals,
 };
 
