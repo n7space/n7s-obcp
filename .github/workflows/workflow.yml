@@ -28,5 +28,7 @@ jobs:
         sudo apt install xxd
     - name: Build mpy-cross (for tests)
       run: make mpy-cross
+    - name: Build embed (for tests)
+      run: make embed
     - name: Functional check
       run: make test

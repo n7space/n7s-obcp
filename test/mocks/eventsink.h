@@ -1,0 +1,13 @@
+#ifndef MOCK_EVENT_SINK_H
+#define MOCK_EVENT_SINK_H
+
+#include <stdint.h>
+
+#define MAX_EVENTS 10
+extern uint32_t events_count;
+extern uint32_t events[MAX_EVENTS];
+
+void obcp_send_event(uint32_t event_id);
+void events_clear();
+
+#endif

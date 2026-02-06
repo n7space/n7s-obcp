@@ -1,0 +1,21 @@
+#include "eventsink.h"
+
+uint32_t events_count = 0;
+uint32_t events[MAX_EVENTS];
+
+void obcp_send_event(uint32_t event_id)
+{
+    if (events_count < MAX_EVENTS)
+    {
+        events[events_count++] = event_id;
+    }
+}
+
+void events_clear()
+{
+    events_count = 0;
+    for (uint32_t i = 0; i < MAX_EVENTS; ++i)
+    {
+        events[i] = 0;
+    }
+}
