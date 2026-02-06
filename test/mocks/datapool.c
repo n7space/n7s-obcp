@@ -1,8 +1,6 @@
 #include "datapool.h"
 #include <string.h>
 
-#define MAX_DATAPOOL_ENTRIES 100
-
 datapool_entry_t datapool[MAX_DATAPOOL_ENTRIES];
 uint32_t datapool_count = 0;
 

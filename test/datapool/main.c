@@ -186,6 +186,39 @@ void test_precompiledDatapool()
     TEST_ASSERT_TRUE(bool_val);
 }
 
+void test_exceptionisthrownonfailedaccess()
+{
+
+    for (uint32_t i = 0; i < MAX_DATAPOOL_ENTRIES; i++) {
+        TEST_ASSERT_TRUE(obcp_write_int_parameter(i, i * 10));
+    }
+    
+    static const char *script =
+        "import obcpdatapool\n"
+        "exception_caught = False\n"
+        "try:\n"
+        "    # Try to write to a new parameter (id=200) when datapool is full\n"
+        "    obcpdatapool.writeintparameter(200, 999)\n"
+        "except RuntimeError as e:\n"
+        "    # Exception should be caught with message 'datapool access failed'\n"
+        "    exception_caught = True\n"
+        "    # Write to an existing parameter (id=0) to signal exception was caught\n"
+        "    obcpdatapool.writeintparameter(0, 12345)\n"
+        "if not exception_caught:\n"
+        "    # If no exception was caught, write a different value\n"
+        "    obcpdatapool.writeintparameter(0, 99999)\n";
+    
+    int stack_top;
+    mp_embed_init(&heap[0], sizeof(heap), &stack_top);
+    mp_embed_exec_str(script);
+    mp_embed_deinit();
+    
+    // Verify that the exception was caught by checking parameter 0 was set to 12345
+    int32_t result;
+    TEST_ASSERT_TRUE(obcp_read_int_parameter(0, &result));
+    TEST_ASSERT_EQUAL(12345, result);
+}
+
 int main()
 {
     UNITY_BEGIN();
@@ -196,6 +229,7 @@ int main()
     RUN_TEST(test_enumValues);
     RUN_TEST(test_mockDatapool);
     RUN_TEST(test_precompiledDatapool);
+    RUN_TEST(test_exceptionisthrownonfailedaccess);
 
     return UNITY_END();
 }

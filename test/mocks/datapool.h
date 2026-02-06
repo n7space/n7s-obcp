@@ -5,7 +5,7 @@
 #include <stdbool.h>
 #include <stddef.h>
 
-#define MAX_DATAPOOL_ENTRIES 100
+#define MAX_DATAPOOL_ENTRIES 10
 
 typedef struct {
     uint32_t id;
