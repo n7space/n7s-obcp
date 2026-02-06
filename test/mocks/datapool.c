@@ -27,7 +27,7 @@ datapool_entry_t *datapool_find_or_create_entry(uint32_t id, int type)
     return NULL;
 }
 
-bool obcp_read_int_parameter(const uint32_t id, const int32_t *value)
+bool obcp_read_int_parameter(const uint32_t id, int32_t *value)
 {
     if (value == NULL)
     {
@@ -36,7 +36,7 @@ bool obcp_read_int_parameter(const uint32_t id, const int32_t *value)
     datapool_entry_t *entry = datapool_find_or_create_entry(id, DATAPOOL_TYPE_INT);
     if (entry && entry->type == DATAPOOL_TYPE_INT)
     {
-        *(int32_t *)value = entry->value.int_value;
+        *value = entry->value.int_value;
         return true;
     }
     return false;
@@ -54,7 +54,7 @@ bool obcp_write_int_parameter(const uint32_t id, const int32_t value)
     return false;
 }
 
-bool obcp_read_float_parameter(const uint32_t id, const float *value)
+bool obcp_read_float_parameter(const uint32_t id, float *value)
 {
     if (value == NULL)
     {
@@ -63,7 +63,7 @@ bool obcp_read_float_parameter(const uint32_t id, const float *value)
     datapool_entry_t *entry = datapool_find_or_create_entry(id, DATAPOOL_TYPE_FLOAT);
     if (entry && entry->type == DATAPOOL_TYPE_FLOAT)
     {
-        *(float *)value = entry->value.float_value;
+        *value = entry->value.float_value;
         return true;
     }
     return false;
@@ -81,7 +81,7 @@ bool obcp_write_float_parameter(const uint32_t id, const float value)
     return false;
 }
 
-bool obcp_read_bool_parameter(const uint32_t id, const bool *value)
+bool obcp_read_bool_parameter(const uint32_t id, bool *value)
 {
     if (value == NULL)
     {
@@ -90,7 +90,7 @@ bool obcp_read_bool_parameter(const uint32_t id, const bool *value)
     datapool_entry_t *entry = datapool_find_or_create_entry(id, DATAPOOL_TYPE_BOOL);
     if (entry && entry->type == DATAPOOL_TYPE_BOOL)
     {
-        *(bool *)value = entry->value.bool_value;
+        *value = entry->value.bool_value;
         return true;
     }
     return false;

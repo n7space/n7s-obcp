@@ -82,7 +82,7 @@ static MP_DEFINE_CONST_FUN_OBJ_2(obcppackets_sendpacket_obj, obcppackets_sendpac
 static mp_obj_t obcppackets_receivepacket(mp_obj_t channel_obj, mp_obj_t timeout_obj)
 {
     mp_uint_t channel = mp_obj_get_uint(channel_obj);
-    mp_uint_t timeout_ms = mp_obj_get_int(timeout_obj);
+    mp_uint_t timeout_ms = mp_obj_get_uint(timeout_obj);
 
     char buffer[OBCP_PACKETS_MAX_PACKET_LENGTH];
     uint32_t length = OBCP_PACKETS_MAX_PACKET_LENGTH;

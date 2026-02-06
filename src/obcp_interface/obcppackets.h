@@ -59,12 +59,12 @@ bool obcp_send_packet(const uint32_t channel, const uint32_t length, const char 
  *                On success it will be updated to the actual number of bytes written.
  * @param data    Pointer to a buffer that will be filled with the received packet payload.
  *                Must be at least *length bytes long.
- * @param timeout_miliseconds Maximum time to wait for a packet in milliseconds. A value of 0
+ * @param timeout_milliseconds Maximum time to wait for a packet in milliseconds. A value of 0
  *                            indicates non-blocking operation.
  *
  * @return true if a packet was successfully received and written to 'data'; false if the
  *         operation timed out or an error occurred.
  */
-bool obcp_receive_packet(const uint32_t channel, uint32_t *length, char *data, uint32_t timeout_miliseconds);
+bool obcp_receive_packet(const uint32_t channel, uint32_t *length, char *data, uint32_t timeout_milliseconds);
 
 #endif
