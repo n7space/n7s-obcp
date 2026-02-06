@@ -1,0 +1,4 @@
+*.o
+app.out
+test_script.mpy
+test_script.h

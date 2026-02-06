@@ -64,16 +64,16 @@ static MP_DEFINE_CONST_FUN_OBJ_1(obcppackets_cansendpacket_obj, obcppackets_cans
 static mp_obj_t obcppackets_sendpacket(mp_obj_t channel_obj, mp_obj_t data_obj)
 {
     mp_uint_t channel = mp_obj_get_uint(channel_obj);
-    
+
     // Get buffer info from bytes-like object
     mp_buffer_info_t bufinfo;
     mp_get_buffer_raise(data_obj, &bufinfo, MP_BUFFER_READ);
-    
-    if (!obcp_send_packet(channel, bufinfo.len, (const char*)bufinfo.buf))
+
+    if (!obcp_send_packet(channel, bufinfo.len, (const char *)bufinfo.buf))
     {
         mp_raise_msg(&mp_type_RuntimeError, "failed to send packet");
     }
-    
+
     return mp_const_none;
 }
 static MP_DEFINE_CONST_FUN_OBJ_2(obcppackets_sendpacket_obj, obcppackets_sendpacket);
@@ -83,17 +83,17 @@ static mp_obj_t obcppackets_receivepacket(mp_obj_t channel_obj, mp_obj_t timeout
 {
     mp_uint_t channel = mp_obj_get_uint(channel_obj);
     mp_uint_t timeout_ms = mp_obj_get_int(timeout_obj);
-    
+
     char buffer[OBCP_PACKETS_MAX_PACKET_LENGTH];
     uint32_t length = OBCP_PACKETS_MAX_PACKET_LENGTH;
-    
+
     if (!obcp_receive_packet(channel, &length, buffer, timeout_ms))
     {
         return mp_const_none;
     }
-    
+
     // Return a bytes object with the received data
-    return mp_obj_new_bytes((const byte*)buffer, length);
+    return mp_obj_new_bytes((const byte *)buffer, length);
 }
 static MP_DEFINE_CONST_FUN_OBJ_2(obcppackets_receivepacket_obj, obcppackets_receivepacket);
 

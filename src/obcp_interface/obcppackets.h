@@ -3,6 +3,7 @@
 
 #include <stdint.h>
 #include <stddef.h>
+#include <stdbool.h>
 
 #define OBCP_PACKETS_MAX_PACKET_LENGTH (1024)
 
