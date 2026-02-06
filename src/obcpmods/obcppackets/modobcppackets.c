@@ -42,7 +42,7 @@ static MP_DEFINE_CONST_FUN_OBJ_1(obcppackets_ispacketavailable_obj, obcppackets_
 // getchannelwithpacketavailable(): get the first channel with a packet available, or None if none available
 static mp_obj_t obcppackets_getchannelwithpacketavailable(void)
 {
-    uint32_t channel;
+    uint32_t channel = 0;
     if (!obcp_get_channel_with_packet_available(&channel))
     {
         return mp_const_none;
