@@ -9,15 +9,17 @@
  *
  * @param id Identifier of the parameter in the on-board datapool.
  * @param value Pointer to storage that will receive the integer value.
+ *
  * @return true if the parameter was read successfully, false otherwise.
  */
-bool obcp_read_int_parameter(const uint32_t id, int32_t* value);
+bool obcp_read_int_parameter(const uint32_t id, int32_t *value);
 
 /**
  * @brief Write an integer or enumerated parameter to the on-board datapool.
  *
  * @param id Identifier of the parameter in the on-board datapool.
  * @param value Integer value to write.
+ *
  * @return true if the parameter was written successfully, false otherwise.
  */
 bool obcp_write_int_parameter(const uint32_t id, const int32_t value);
@@ -27,15 +29,17 @@ bool obcp_write_int_parameter(const uint32_t id, const int32_t value);
  *
  * @param id Identifier of the parameter in the on-board datapool.
  * @param value Pointer to storage that will receive the float value.
+ *
  * @return true if the parameter was read successfully, false otherwise.
  */
-bool obcp_read_float_parameter(const uint32_t id, float* value);
+bool obcp_read_float_parameter(const uint32_t id, float *value);
 
 /**
  * @brief Write a float parameter to the on-board datapool.
  *
  * @param id Identifier of the parameter in the on-board datapool.
  * @param value Float value to write.
+ *
  * @return true if the parameter was written successfully, false otherwise.
  */
 bool obcp_write_float_parameter(const uint32_t id, const float value);
@@ -45,9 +49,10 @@ bool obcp_write_float_parameter(const uint32_t id, const float value);
  *
  * @param id Identifier of the parameter in the on-board datapool.
  * @param value Pointer to storage that will receive the boolean value.
+ *
  * @return true if the parameter was read successfully, false otherwise.
  */
-bool obcp_read_bool_parameter(const uint32_t id, bool* value);
+bool obcp_read_bool_parameter(const uint32_t id, bool *value);
 
 /**
  * @brief Write a boolean parameter to the on-board datapool.
