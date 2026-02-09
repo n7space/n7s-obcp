@@ -7,15 +7,15 @@ MBEP-FUN-510;
 MBEP-FUN-520;
 MBEP-FUN-530;
 MBEP-FUN-540;
-MBEP-FUN-550;
-MBEP-FUN-560;
+MBEP-FUN-550; time
+MBEP-FUN-560; packets
 MBEP-IF-310; datapool
 MBEP-IF-320; datapool
 MBEP-IF-330; datapool
 MBEP-IF-340; datapool
 MBEP-IF-350; datapool
 MBEP-IF-360; datapool
-MBEP-IF-370;
+MBEP-IF-370; time
 MBEP-IF-380; packets
 MBEP-IF-390; packets
 MBEP-IF-400; packets
