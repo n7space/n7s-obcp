@@ -54,6 +54,7 @@ bool obcp_read_bool_parameter(const uint32_t id, bool* value);
  *
  * @param id Identifier of the parameter in the on-board datapool.
  * @param value Boolean value to write.
+ *
  * @return true if the parameter was written successfully, false otherwise.
  */
 bool obcp_write_bool_parameter(const uint32_t id, const bool value);

@@ -33,6 +33,7 @@ bool obcp_get_channel_with_packet_available(uint32_t *channel);
  * @brief Determine whether a packet can be sent on the given channel.
  *
  * @param channel Channel identifier.
+ *
  * @return true if a packet can be sent on the specified channel; false otherwise.
  *
  * @see obcp_send_packet
