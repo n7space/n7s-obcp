@@ -1,5 +1,5 @@
 # List of test directories
-TEST_DIRS = events datapool packets
+TEST_DIRS = events datapool packets time
 
 .PHONY: all clean test $(TEST_DIRS)
 
