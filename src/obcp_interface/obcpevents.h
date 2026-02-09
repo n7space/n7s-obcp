@@ -3,6 +3,14 @@
 
 #include <stdint.h>
 
-void obcp_send_event(uint32_t event_id);
+/**
+ * @brief Notify the OBCP event subsystem of an on-board event.
+ *
+ * @param event_id Identifier of the event to send.
+ *
+ * @return void
+ */
+
+void obcp_send_event(const uint32_t event_id);
 
 #endif

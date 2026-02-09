@@ -3,7 +3,7 @@
 uint32_t events_count = 0;
 uint32_t events[MAX_EVENTS];
 
-void obcp_send_event(uint32_t event_id)
+void obcp_send_event(const uint32_t event_id)
 {
     if (events_count < MAX_EVENTS)
     {
