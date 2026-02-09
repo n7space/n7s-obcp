@@ -29,7 +29,8 @@ void test_singleStepIsRecorded()
 {
     static const char *script =
         "import obcpcontrol\n"
-        "obcpcontrol.step(42)\n";
+        "obcpcontrol.beginstep(42)\n"
+        "obcpcontrol.endstep(42, True)\n";
 
     int stack_top;
     mp_embed_init(&heap[0], sizeof(heap), &stack_top);
@@ -37,8 +38,8 @@ void test_singleStepIsRecorded()
     mp_embed_deinit();
 
     TEST_ASSERT_EQUAL(1, steps_count);
-    TEST_ASSERT_EQUAL(42, steps[0]);
-    TEST_ASSERT_EQUAL(42, current_step);
+    TEST_ASSERT_EQUAL(42, steps[0].id);
+    TEST_ASSERT_TRUE(steps[0].success);
 }
 
 void test_precompiledStepsWork()
@@ -49,21 +50,28 @@ void test_precompiledStepsWork()
     mp_embed_deinit();
 
     TEST_ASSERT_EQUAL(3, steps_count);
-    TEST_ASSERT_EQUAL(100, steps[0]);
-    TEST_ASSERT_EQUAL(200, steps[1]);
-    TEST_ASSERT_EQUAL(300, steps[2]);
-    TEST_ASSERT_EQUAL(300, current_step);
+    TEST_ASSERT_EQUAL(100, steps[0].id);
+    TEST_ASSERT_TRUE(steps[0].success);
+    TEST_ASSERT_EQUAL(200, steps[1].id);
+    TEST_ASSERT_FALSE(steps[1].success);
+    TEST_ASSERT_EQUAL(300, steps[2].id);
+    TEST_ASSERT_TRUE(steps[2].success);
 }
 
 void test_seriesOfStepsIsRecorded()
 {
     static const char *script =
         "import obcpcontrol\n"
-        "obcpcontrol.step(10)\n"
-        "obcpcontrol.step(20)\n"
-        "obcpcontrol.step(30)\n"
-        "obcpcontrol.step(40)\n"
-        "obcpcontrol.step(50)\n";
+        "obcpcontrol.beginstep(10)\n"
+        "obcpcontrol.endstep(10, True)\n"
+        "obcpcontrol.beginstep(20)\n"
+        "obcpcontrol.endstep(20, True)\n"
+        "obcpcontrol.beginstep(30)\n"
+        "obcpcontrol.endstep(30, False)\n"
+        "obcpcontrol.beginstep(40)\n"
+        "obcpcontrol.endstep(40, True)\n"
+        "obcpcontrol.beginstep(50)\n"
+        "obcpcontrol.endstep(50, False)\n";
 
     int stack_top;
     mp_embed_init(&heap[0], sizeof(heap), &stack_top);
@@ -71,43 +79,42 @@ void test_seriesOfStepsIsRecorded()
     mp_embed_deinit();
 
     TEST_ASSERT_EQUAL(5, steps_count);
-    TEST_ASSERT_EQUAL(10, steps[0]);
-    TEST_ASSERT_EQUAL(20, steps[1]);
-    TEST_ASSERT_EQUAL(30, steps[2]);
-    TEST_ASSERT_EQUAL(40, steps[3]);
-    TEST_ASSERT_EQUAL(50, steps[4]);
-    TEST_ASSERT_EQUAL(50, current_step);
+    TEST_ASSERT_EQUAL(10, steps[0].id);
+    TEST_ASSERT_TRUE(steps[0].success);
+    TEST_ASSERT_EQUAL(20, steps[1].id);
+    TEST_ASSERT_TRUE(steps[1].success);
+    TEST_ASSERT_EQUAL(30, steps[2].id);
+    TEST_ASSERT_FALSE(steps[2].success);
+    TEST_ASSERT_EQUAL(40, steps[3].id);
+    TEST_ASSERT_TRUE(steps[3].success);
+    TEST_ASSERT_EQUAL(50, steps[4].id);
+    TEST_ASSERT_FALSE(steps[4].success);
 }
 
 void test_exceptionIsRaised()
 {
-    // Configure mock to fail on next step
-    control_set_fail(true);
-
     static const char *script =
         "import obcpcontrol\n"
         "import obcpdatapool\n"
-        "exception_caught = False\n"
+        "obcpdatapool.writeintparameter(1, 0)\n"
+        "obcpcontrol.beginstep(100)\n"
         "try:\n"
-        "    obcpcontrol.step(999)\n"
-        "except RuntimeError as e:\n"
-        "    exception_caught = True\n"
-        "    obcpdatapool.writeintparameter(1, 12345)\n"
-        "if not exception_caught:\n"
-        "    obcpdatapool.writeintparameter(1, 99999)\n";
+        "    obcpcontrol.endstep(200, True)  # Wrong ID\n"
+        "except RuntimeError:\n"
+        "    obcpdatapool.writeintparameter(1, 12345)\n";
 
     int stack_top;
     mp_embed_init(&heap[0], sizeof(heap), &stack_top);
     mp_embed_exec_str(script);
     mp_embed_deinit();
 
-    // Verify no step was recorded due to failure
-    TEST_ASSERT_EQUAL(0, steps_count);
-
     // Verify exception was caught by checking datapool parameter
     int32_t result;
     TEST_ASSERT_TRUE(obcp_read_int_parameter(1, &result));
     TEST_ASSERT_EQUAL(12345, result);
+
+    // Verify no step was recorded due to endstep failure
+    TEST_ASSERT_EQUAL(0, steps_count);
 }
 
 int main()

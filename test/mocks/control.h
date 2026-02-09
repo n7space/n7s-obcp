@@ -6,13 +6,23 @@
 
 #define MAX_STEPS 10
 
-extern uint32_t steps_count;
-extern uint32_t steps[MAX_STEPS];
-extern uint32_t current_step;
-extern bool step_should_fail;
+typedef struct
+{
+    uint32_t id;
+    bool success;
+} step_record_t;
 
-bool obcp_step(const uint32_t id);
+extern uint32_t steps_count;
+extern step_record_t steps[MAX_STEPS];
+extern uint32_t current_step_id;
+extern bool step_in_progress;
+extern bool beginstep_should_fail;
+extern bool endstep_should_fail;
+
+bool obcp_beginstep(const uint32_t id);
+bool obcp_endstep(const uint32_t id, const bool success);
 void control_clear(void);
-void control_set_fail(bool should_fail);
+void control_set_beginstep_fail(bool should_fail);
+void control_set_endstep_fail(bool should_fail);
 
 #endif

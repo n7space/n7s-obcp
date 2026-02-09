@@ -1,39 +1,86 @@
 #include "control.h"
 
 uint32_t steps_count = 0;
-uint32_t steps[MAX_STEPS];
-uint32_t current_step = 0;
-bool step_should_fail = false;
+step_record_t steps[MAX_STEPS];
+uint32_t current_step_id = 0;
+bool step_in_progress = false;
+bool beginstep_should_fail = false;
+bool endstep_should_fail = false;
 
-bool obcp_step(const uint32_t id)
+bool obcp_beginstep(const uint32_t id)
 {
-    if (step_should_fail)
+    if (beginstep_should_fail)
     {
         return false;
     }
 
-    if (steps_count < MAX_STEPS)
+    if (step_in_progress)
     {
-        steps[steps_count++] = id;
-        current_step = id;
-        return true;
+        // A step is already in progress
+        return false;
     }
 
-    return false;
+    current_step_id = id;
+    step_in_progress = true;
+    return true;
+}
+
+bool obcp_endstep(const uint32_t id, const bool success)
+{
+    if (endstep_should_fail)
+    {
+        return false;
+    }
+
+    if (!step_in_progress)
+    {
+        // No step in progress
+        return false;
+    }
+
+    if (current_step_id != id)
+    {
+        // ID doesn't match the current step
+        return false;
+    }
+
+    // Record the step
+    if (steps_count < MAX_STEPS)
+    {
+        steps[steps_count].id = id;
+        steps[steps_count].success = success;
+        steps_count++;
+    }
+    else
+    {
+        return false;
+    }
+
+    step_in_progress = false;
+    current_step_id = 0;
+    return true;
 }
 
 void control_clear(void)
 {
     steps_count = 0;
-    current_step = 0;
-    step_should_fail = false;
+    current_step_id = 0;
+    step_in_progress = false;
+    beginstep_should_fail = false;
+    endstep_should_fail = false;
     for (uint32_t i = 0; i < MAX_STEPS; ++i)
     {
-        steps[i] = 0;
+        steps[i].id = 0;
+        steps[i].success = false;
     }
 }
 
-void control_set_fail(bool should_fail)
+void control_set_beginstep_fail(bool should_fail)
 {
-    step_should_fail = should_fail;
+    beginstep_should_fail = should_fail;
+}
+
+void control_set_endstep_fail(bool should_fail)
+{
+    endstep_should_fail = should_fail;
 }

@@ -30,23 +30,39 @@
 #include "py/runtime.h"
 #include "obcp_interface/obcpcontrol.h"
 
-// step(id): execute a control step with the given ID
-static mp_obj_t obcpcontrol_step(mp_obj_t id_obj)
+// beginstep(id): begin a control step with the given ID
+static mp_obj_t obcpcontrol_beginstep(mp_obj_t id_obj)
 {
     mp_uint_t id = mp_obj_get_uint(id_obj);
 
-    if (!obcp_step(id))
+    if (!obcp_beginstep(id))
     {
-        mp_raise_msg(&mp_type_RuntimeError, "step failed");
+        mp_raise_msg(&mp_type_RuntimeError, "beginstep failed");
     }
 
     return mp_const_none;
 }
-static MP_DEFINE_CONST_FUN_OBJ_1(obcpcontrol_step_obj, obcpcontrol_step);
+static MP_DEFINE_CONST_FUN_OBJ_1(obcpcontrol_beginstep_obj, obcpcontrol_beginstep);
+
+// endstep(id, success): end a control step with the given ID and success status
+static mp_obj_t obcpcontrol_endstep(mp_obj_t id_obj, mp_obj_t success_obj)
+{
+    mp_uint_t id = mp_obj_get_uint(id_obj);
+    bool success = mp_obj_is_true(success_obj);
+
+    if (!obcp_endstep(id, success))
+    {
+        mp_raise_msg(&mp_type_RuntimeError, "endstep failed");
+    }
+
+    return mp_const_none;
+}
+static MP_DEFINE_CONST_FUN_OBJ_2(obcpcontrol_endstep_obj, obcpcontrol_endstep);
 
 static const mp_rom_map_elem_t obcpcontrol_module_globals_table[] = {
     {MP_ROM_QSTR(MP_QSTR___name__), MP_ROM_QSTR(MP_QSTR_obcpcontrol)},
-    {MP_ROM_QSTR(MP_QSTR_step), MP_ROM_PTR(&obcpcontrol_step_obj)},
+    {MP_ROM_QSTR(MP_QSTR_beginstep), MP_ROM_PTR(&obcpcontrol_beginstep_obj)},
+    {MP_ROM_QSTR(MP_QSTR_endstep), MP_ROM_PTR(&obcpcontrol_endstep_obj)},
 };
 
 static MP_DEFINE_CONST_DICT(obcpcontrol_module_globals, obcpcontrol_module_globals_table);
