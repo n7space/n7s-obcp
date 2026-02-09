@@ -1,0 +1,36 @@
+#include "io.h"
+#include <string.h>
+
+char output_buffer[MAX_OUTPUT_SIZE];
+size_t output_length = 0;
+bool write_should_fail = false;
+
+bool obcp_write(const char *text, size_t length)
+{
+    if (write_should_fail)
+    {
+        return false;
+    }
+
+    if (output_length + length < MAX_OUTPUT_SIZE)
+    {
+        memcpy(output_buffer + output_length, text, length);
+        output_length += length;
+        output_buffer[output_length] = '\0';
+        return true;
+    }
+
+    return false;
+}
+
+void io_clear(void)
+{
+    output_length = 0;
+    write_should_fail = false;
+    memset(output_buffer, 0, MAX_OUTPUT_SIZE);
+}
+
+void io_set_fail(bool should_fail)
+{
+    write_should_fail = should_fail;
+}
