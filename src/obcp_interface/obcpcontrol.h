@@ -7,7 +7,7 @@
 /**
  * Steps are intended to be used in a way similar to the one described in
  * ECSS-E-ST-70-32C Test and operations procedure language
- * Only initiation and completion (succesfull or not) are covered.
+ * Only initiation and completion (successful or not) are covered.
  * Completion can be unsuccessful if:
  * - preconditions (implementation dependent) are not satisfied
  * - postconditions (implementation dependent) are not satisfied
