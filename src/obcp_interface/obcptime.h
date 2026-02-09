@@ -1,5 +1,5 @@
-#ifndef OBCP_TIME
-#define OBCP_TIME
+#ifndef OBCP_TIME_H
+#define OBCP_TIME_H
 
 #include <stdint.h>
 #include <stdbool.h>

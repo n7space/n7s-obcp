@@ -1,5 +1,5 @@
-#ifndef OBCP_EVENTS
-#define OBCP_EVENTS
+#ifndef OBCP_EVENTS_H
+#define OBCP_EVENTS_H
 
 #include <stdint.h>
 

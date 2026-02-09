@@ -1,5 +1,5 @@
-#ifndef OBCP_CONTROL
-#define OBCP_CONTROL
+#ifndef OBCP_CONTROL_H
+#define OBCP_CONTROL_H
 
 #include <stdint.h>
 #include <stdbool.h>

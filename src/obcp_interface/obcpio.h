@@ -1,5 +1,5 @@
-#ifndef OBCP_IO
-#define OBCP_IO
+#ifndef OBCP_IO_H
+#define OBCP_IO_H
 
 #include <stddef.h>
 #include <stdbool.h>
