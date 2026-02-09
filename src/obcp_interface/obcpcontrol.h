@@ -16,8 +16,8 @@
  * Confirmation can be done by reporting the OBCP progress via PUS C ST[1], and 
  * monitoring the status of each step on-ground.
  * The provided functionality shall be sufficient to implement PUS C ST[18] OBCP, as:
- * TC[18,4], TC[18,5] and TC[18,20] stop or suspend an OBCP on a step (begin)
- * TC[18,14] and TC[18,15] execute a single step (so begin and end is needed)
+ * - TC[18,4], TC[18,5] and TC[18,20] stop or suspend an OBCP on a step (begin)
+ * - TC[18,14] and TC[18,15] execute a single step (so begin and end is needed)
  */
 
 /**
