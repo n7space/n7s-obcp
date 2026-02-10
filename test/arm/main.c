@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -43,11 +44,31 @@ void test_intparameter()
     TEST_ASSERT_EQUAL(52, result);
 }
 
+void test_precompiledDatapool()
+{
+    int stack_top;
+    mp_embed_init(&heap[0], sizeof(heap), &stack_top);
+    mp_embed_exec_mpy(test_script_mpy, test_script_mpy_len);
+    mp_embed_deinit();
+
+    // Verify values written by precompiled script
+    int32_t int_val;
+    float float_val;
+    bool bool_val;
+    TEST_ASSERT_TRUE(obcp_read_int_parameter(100, &int_val));
+    TEST_ASSERT_EQUAL(42, int_val);
+    TEST_ASSERT_TRUE(obcp_read_float_parameter(101, &float_val));
+    TEST_ASSERT_FLOAT_WITHIN(0.01f, 3.14f, float_val);
+    TEST_ASSERT_TRUE(obcp_read_bool_parameter(102, &bool_val));
+    TEST_ASSERT_TRUE(bool_val);
+}
+
 int main()
 {
     UNITY_BEGIN();
 
     RUN_TEST(test_intparameter);
+    RUN_TEST(test_precompiledDatapool);
 
     return UNITY_END();
 }
