@@ -30,17 +30,8 @@ test: $(PROG)
 # Ensure the generated header is created before compiling main.c
 $(call objpath,main.c): test_script.h
 
-# Generate per-source object rules so each test builds its objects under $(BUILD_DIR)
-define make_obj_rule
-$(1): $(2) $(EMBED_GENHDR)
-	@mkdir -p $(dir $(1))
-	$(CC) $(CFLAGS) -c $(2) -o $(1)
-endef
-
-$(foreach s,$(SRC), \
-  $(eval o := $(call objpath,$(s))) \
-  $(eval $(call make_obj_rule,$(o),$(s))) \
-)
+# Generate per-source object rules (centralized in Common.mk)
+$(eval $(call GEN_BUILD_FOR_SRC,$(SRC)))
 
 $(PROG): $(OBJ)
 	$(CC) $(CFLAGS) -o $@ $^ -lm

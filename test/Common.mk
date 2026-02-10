@@ -63,6 +63,27 @@ define objpath
 $(BUILD_DIR)/$(subst ../,,$(patsubst %.c,%.o,$(1)))
 endef
 
+# ---------------------------------------------------------------------------
+# Generic rule generator
+# Call from a sub-makefile after setting `BUILD_DIR` and `SRC` as:
+#   $(eval $(call GEN_BUILD_FOR_SRC,$(SRC)))
+# This will set `OBJ` and generate per-source object build rules under
+# the absolute `$(BUILD_DIR)` for each source in `SRC`.
+# ---------------------------------------------------------------------------
+define make_obj_rule
+$(1): $(2) $(EMBED_GENHDR)
+	@mkdir -p $(dir $(1))
+	$(CC) $(CFLAGS) -c $(2) -o $(1)
+endef
+
+define GEN_BUILD_FOR_SRC
+OBJ := $(foreach s,$(1),$(call objpath,$(s)))
+$(foreach s,$(1), \
+  $(eval o := $(call objpath,$(s))) \
+  $(eval $(call make_obj_rule,$(o),$(s))) \
+)
+endef
+
 # ============================================================================
 # Common source files (can be extended per-test)
 # ============================================================================

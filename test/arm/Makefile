@@ -14,6 +14,9 @@ CLEAN_BUILD_DIR_NAME = arm-build
 BUILD_DIR = $(abspath $(CURDIR))/$(CLEAN_BUILD_DIR_NAME)
 ACC = arm-none-eabi-gcc
 
+# Use the ARM cross-compiler for implicit/centralized rules
+CC = $(ACC)
+
 # ARM-specific CFLAGS (override common flags)
 CFLAGS = -I.
 CFLAGS += -I$(UNITY_DIR)
@@ -42,29 +45,21 @@ OBJ = $(foreach s,$(SRC),$(call objpath,$s))
 # || true is used to mask QEMU exit code due to internal program execution halt
 test: $(PROG)
 	rm -f log.txt \
-		&& qemu-system-arm \
-		-M netduino2 \
-		-nographic \
-		-semihosting \
-		-kernel $(PROG) \
-		> log.txt 2>&1 || true \
-		&& cat log.txt
+	&& qemu-system-arm \
+	-M netduino2 \
+	-nographic \
+	-semihosting \
+	-kernel $(PROG) \
+	> log.txt 2>&1 || true \
+	&& cat log.txt \
+	&& cat log.txt | grep "0 Failures"
 
 
 # Ensure the generated header is created before compiling main.c
 $(call objpath,main.c): test_script.h
 
-# Generate per-source object rules so each test builds its objects under $(BUILD_DIR)
-define make_obj_rule
-$(1): $(2) $(EMBED_GENHDR)
-	@mkdir -p $(dir $(1))
-	$(ACC) $(CFLAGS) -c $(2) -o $(1)
-endef
-
-$(foreach s,$(SRC), \
-  $(eval o := $(call objpath,$(s))) \
-  $(eval $(call make_obj_rule,$(o),$(s))) \
-)
+# Generate per-source object rules (centralized in Common.mk)
+$(eval $(call GEN_BUILD_FOR_SRC,$(SRC)))
 
 $(PROG): $(OBJ)
 	$(ACC) $(CFLAGS) -o $@ $^ -lm -lc -lgcc -T link.ld
