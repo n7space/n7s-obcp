@@ -55,7 +55,7 @@ OBJ = $(patsubst %.c,$(BUILD_DIR)/%.o,$(SRC))
 test: $(PROG)
 	rm -f log.txt \
 		&& qemu-system-arm \
-		-M lm3s6965evb \
+		-M netduino2 \
 		-nographic \
 		-semihosting \
 		-kernel $(PROG) \
