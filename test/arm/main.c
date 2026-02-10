@@ -48,6 +48,6 @@ int main()
     UNITY_BEGIN();
 
     RUN_TEST(test_intparameter);
-    
+
     return UNITY_END();
 }

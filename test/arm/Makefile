@@ -22,6 +22,11 @@ EMBED_DIR = $(SRC_DIR)/micropython_embed
 MOD_DIR = $(SRC_DIR)/obcpmods
 MOCKS_DIR = ../mocks
 PROG = app.out
+EMBED_GENHDR = \
+	$(EMBED_DIR)/genhdr/qstrdefs.generated.h \
+	$(EMBED_DIR)/genhdr/moduledefs.h \
+	$(EMBED_DIR)/genhdr/root_pointers.h \
+	$(EMBED_DIR)/genhdr/mpversion.h
 
 BUILD_DIR = arm-build
 
@@ -63,7 +68,7 @@ test: $(PROG)
 		&& cat log.txt
 
 # Pattern rule for compiling .c files to .o files in BUILD_DIR
-$(BUILD_DIR)/%.o: %.c
+$(BUILD_DIR)/%.o: %.c $(EMBED_GENHDR)
 	@mkdir -p $(dir $@)
 	$(ACC) $(CFLAGS) -c $< -o $@
 
