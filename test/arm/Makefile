@@ -35,20 +35,30 @@ CFLAGS += -I$(EMBED_DIR)/port
 CFLAGS += -Wall \
 	-Og \
 	-mcpu=cortex-m3 \
-	-mthumb \
-	-nostdlib
+	-mthumb
 
 # Ensure we start from clean SRC
-SRC = main.c
+SRC = main.c syscalls.c
 SRC += $(wildcard $(EMBED_DIR)/*/*.c) \
 	$(wildcard $(EMBED_DIR)/*/*/*.c) \
-	$(wildcard $(MOD_DIR)/*/*.c)
+	$(wildcard $(MOD_DIR)/*/*.c) \
+	$(wildcard $(MOCKS_DIR)/*.c)
 
 # Place object files in BUILD_DIR, preserving directory structure
 OBJ = $(patsubst %.c,$(BUILD_DIR)/%.o,$(SRC))
 
+# Test using QEMU
+# Save output to log.txt for inspeection
+# || true is used to mask QEMU exit code due to internal program execution halt
 test: $(PROG)
-	./$(PROG)
+	rm -f log.txt \
+		&& qemu-system-arm \
+		-M lm3s6965evb \
+		-nographic \
+		-semihosting \
+		-kernel $(PROG) \
+		> log.txt || true \
+		&& cat log.txt
 
 # Pattern rule for compiling .c files to .o files in BUILD_DIR
 $(BUILD_DIR)/%.o: %.c
@@ -60,7 +70,7 @@ $(BUILD_DIR)/main.o: test_script.h
 
 # Any change in defines requires regeneration of the base library
 $(PROG): $(OBJ)
-	$(ACC) $(CFLAGS) -o $@ $^ -lm -T link.ld
+	$(ACC) $(CFLAGS) -o $@ $^ -nostdlib -lm -lc -lgcc -T link.ld
 
 test_script.mpy: test_script.py
 	${MPY} test_script.py

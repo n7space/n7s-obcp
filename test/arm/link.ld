@@ -29,5 +29,9 @@ SECTIONS
     .bss :
     {
         *(.bss*)
+        *(COMMON)
+        . = ALIGN(4);
     } > SRAM
+    
+    _heap_start = .;
 }
