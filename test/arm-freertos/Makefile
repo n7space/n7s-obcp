@@ -69,7 +69,10 @@ test: $(PROG)
 	-M netduino2 \
 	-nographic \
 	-semihosting \
-	-kernel $(PROG)
+	-kernel $(PROG) \
+	> log.txt 2>&1 || true \
+	&& cat log.txt \
+	&& cat log.txt | grep "SUCCESS: All values processed correctly!"
 
 
 # Generate per-source object rules (centralized in Common.mk)
