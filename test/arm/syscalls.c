@@ -12,6 +12,7 @@
 #undef errno
 
 #define SYS_WRITE0 0x04
+#define SYS_WRITEC 0x03
 
 extern int errno;
 
@@ -152,21 +153,23 @@ int _wait(int *status)
     return -1;
 }
 
-static void semihost_write0(const char *str)
-{
-    __asm__ volatile(
-        "mov r0, %[cmd]\n"
-        "mov r1, %[msg]\n"
-        "bkpt 0xAB\n"
-        :
-        : [cmd] "r"(SYS_WRITE0),
-          [msg] "r"(str)
-        : "r0", "r1");
-}
-
 int _write(int file, char *ptr, int len)
 {
     (void)file;
-    semihost_write0(ptr);
+    
+    // Use SYS_WRITEC to write one character at a time
+    // This is the most reliable method for semihosting output
+    for (int i = 0; i < len; i++) {
+        __asm__ volatile(
+            "mov r0, %[cmd]\n"
+            "mov r1, %[chr]\n"
+            "bkpt 0xAB\n"
+            :
+            : [cmd] "r"(SYS_WRITEC),
+              [chr] "r"(&ptr[i])
+            : "r0", "r1");
+    }
+    
     return len;
 }
+

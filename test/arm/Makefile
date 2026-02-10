@@ -50,7 +50,7 @@ SRC += $(wildcard $(EMBED_DIR)/*/*.c) \
 OBJ = $(patsubst %.c,$(BUILD_DIR)/%.o,$(SRC))
 
 # Test using QEMU
-# Save output to log.txt for inspeection
+# Save output to log.txt for inspection
 # || true is used to mask QEMU exit code due to internal program execution halt
 test: $(PROG)
 	rm -f log.txt \
@@ -59,7 +59,8 @@ test: $(PROG)
 		-nographic \
 		-semihosting \
 		-kernel $(PROG) \
-		> log.txt || true
+		> log.txt 2>&1 || true \
+		&& cat log.txt
 
 # Pattern rule for compiling .c files to .o files in BUILD_DIR
 $(BUILD_DIR)/%.o: %.c
