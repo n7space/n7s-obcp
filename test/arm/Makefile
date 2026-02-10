@@ -29,6 +29,7 @@ ACC = arm-none-eabi-gcc
 
 # Ensure we start from clean CFLAGS
 CFLAGS = -I.
+CFLAGS += -I../unity
 CFLAGS += -I../../src
 CFLAGS += -I$(EMBED_DIR)
 CFLAGS += -I$(EMBED_DIR)/port
@@ -38,7 +39,8 @@ CFLAGS += -Wall \
 	-mthumb
 
 # Ensure we start from clean SRC
-SRC = main.c syscalls.c
+SRC = startup.c main.c syscalls.c
+SRC += ../unity/unity.c
 SRC += $(wildcard $(EMBED_DIR)/*/*.c) \
 	$(wildcard $(EMBED_DIR)/*/*/*.c) \
 	$(wildcard $(MOD_DIR)/*/*.c) \
@@ -57,8 +59,7 @@ test: $(PROG)
 		-nographic \
 		-semihosting \
 		-kernel $(PROG) \
-		> log.txt || true \
-		&& cat log.txt
+		> log.txt || true
 
 # Pattern rule for compiling .c files to .o files in BUILD_DIR
 $(BUILD_DIR)/%.o: %.c
@@ -70,7 +71,7 @@ $(BUILD_DIR)/main.o: test_script.h
 
 # Any change in defines requires regeneration of the base library
 $(PROG): $(OBJ)
-	$(ACC) $(CFLAGS) -o $@ $^ -nostdlib -lm -lc -lgcc -T link.ld
+	$(ACC) $(CFLAGS) -o $@ $^ -lm -lc -lgcc -T link.ld
 
 test_script.mpy: test_script.py
 	${MPY} test_script.py

@@ -1,57 +1,53 @@
 #include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
 
-/* Forward declarations */
-void Reset_Handler(void);
-extern uint32_t _estack;
+#include "unity.h"
+#include "port/micropython_embed.h"
+#include "obcp_interface/obcpdatapool.h"
+#include "test_script.h"
+#include "../mocks/datapool.h"
 
-/* Semihosting call numbers */
-#define SYS_WRITE0 0x04
-#define SYS_EXIT   0x18
-
-static void semihost_write0(const char *str)
+void setUp(void)
 {
-    __asm__ volatile (
-        "mov r0, %[cmd]\n"
-        "mov r1, %[msg]\n"
-        "bkpt 0xAB\n"
-        :
-        : [cmd] "r" (SYS_WRITE0),
-          [msg] "r" (str)
-        : "r0", "r1"
-    );
+    datapool_clear();
 }
 
-#define SYS_EXIT 0x18
-
-static void semihost_exit(int status)
+void tearDown(void)
 {
-    uint32_t block[2];
-    block[0] = 0x20026;   // ADP_Stopped_ApplicationExit
-    block[1] = status;    // exit code
-
-    __asm__ volatile (
-        "mov r0, %[cmd]\n"
-        "mov r1, %[arg]\n"
-        "bkpt 0xAB\n"
-        :
-        : [cmd] "r" (SYS_EXIT),
-          [arg] "r" (block)
-        : "r0", "r1"
-    );
+    /* NOP */
 }
 
-/* Vector table */
-__attribute__((section(".isr_vector")))
-const uint32_t vector_table[] = {
-    (uint32_t)&_estack,
-    (uint32_t)Reset_Handler,
-};
+// This array is the MicroPython GC heap.
+static char heap[8 * 1024];
 
-void Reset_Handler(void)
+void test_intparameter()
 {
-    semihost_write0("Hello from Cortex-M using semihosting!\n");
+    static const char *script =
+        "import obcpdatapool\n"
+        "value = obcpdatapool.readintparameter(1)\n"
+        "result = value + 10\n"
+        "obcpdatapool.writeintparameter(1, result)\n";
 
-    semihost_exit(0);
+    // C sets initial value
+    obcp_write_int_parameter(1, 42);
 
-    while (1);
+    int stack_top;
+    mp_embed_init(&heap[0], sizeof(heap), &stack_top);
+    mp_embed_exec_str(script);
+    mp_embed_deinit();
+
+    // C verifies the result (42 + 10 = 52)
+    int32_t result;
+    TEST_ASSERT_TRUE(obcp_read_int_parameter(1, &result));
+    TEST_ASSERT_EQUAL(52, result);
+}
+
+int main()
+{
+    UNITY_BEGIN();
+
+    RUN_TEST(test_intparameter);
+    
+    return UNITY_END();
 }
