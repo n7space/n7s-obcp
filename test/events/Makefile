@@ -17,9 +17,6 @@ CFLAGS = $(COMMON_CFLAGS)
 SRC = main.c
 SRC += $(COMMON_SRC)
 
-# Place object files in BUILD_DIR, preserving directory structure (no ".." segments)
-OBJ = $(foreach s,$(SRC),$(call objpath,$s))
-
 # ============================================================================
 # Build rules
 # ============================================================================

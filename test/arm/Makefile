@@ -33,9 +33,6 @@ SRC += $(wildcard $(EMBED_DIR)/*/*/*.c)
 SRC += $(wildcard $(MOD_DIR)/*/*.c)
 SRC += $(wildcard $(MOCKS_DIR)/*.c)
 
-# Place object files in BUILD_DIR, preserving directory structure (no ".." segments)
-OBJ = $(foreach s,$(SRC),$(call objpath,$s))
-
 # ============================================================================
 # Build rules
 # ============================================================================
