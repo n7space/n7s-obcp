@@ -1,0 +1,6 @@
+*.o
+app.out
+test_script.h
+test_script.mpy
+arm-build/
+log.txt
