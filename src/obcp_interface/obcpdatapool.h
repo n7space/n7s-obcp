@@ -1,5 +1,5 @@
-#ifndef OBCP_DATAPOOL
-#define OBCP_DATAPOOL
+#ifndef OBCP_DATAPOOL_H
+#define OBCP_DATAPOOL_H
 
 #include <stdint.h>
 #include <stdbool.h>
