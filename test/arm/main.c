@@ -22,7 +22,7 @@ void tearDown(void)
 // This array is the MicroPython GC heap.
 static char heap[8 * 1024];
 
-void test_intparameter()
+void test_datapool()
 {
     static const char *script =
         "import obcpdatapool\n"
@@ -67,7 +67,7 @@ int main()
 {
     UNITY_BEGIN();
 
-    RUN_TEST(test_intparameter);
+    RUN_TEST(test_datapool);
     RUN_TEST(test_precompiledDatapool);
 
     return UNITY_END();

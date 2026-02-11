@@ -5,7 +5,6 @@
 // ARM Cortex-M3 startup code
 
 #include <stdint.h>
-#include <string.h>
 
 extern uint32_t _estack;
 extern uint32_t _sidata;

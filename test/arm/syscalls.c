@@ -9,12 +9,8 @@
 #include <sys/types.h>
 #include <errno.h>
 
-#undef errno
-
 #define SYS_WRITE0 0x04
 #define SYS_WRITEC 0x03
-
-extern int errno;
 
 // Environment variables (required by some newlib functions)
 char *__env[1] = {0};
@@ -109,21 +105,30 @@ int _read(int file, char *ptr, int len)
 
 // Increase program data space (heap management)
 extern char _heap_start; // Defined in linker script
-static char *heap_end = 0;
+extern char _heap_end; // Defined in linker script
+static char *current_heap_top = 0;
 
 caddr_t _sbrk(int incr)
 {
-    char *prev_heap_end;
-
-    if (heap_end == 0)
+    char *prev_heap_top;
+    char *new_heap_top;
+    if (current_heap_top == 0)
     {
-        heap_end = &_heap_start;
+        current_heap_top = &_heap_start;
     }
 
-    prev_heap_end = heap_end;
-    heap_end += incr;
+    new_heap_top = current_heap_top + incr;
 
-    return (caddr_t)prev_heap_end;
+    if (new_heap_top > &_heap_end)
+    {
+        errno = ENOMEM;
+        return (caddr_t)-1;
+    }
+
+    prev_heap_top = current_heap_top;
+    current_heap_top = new_heap_top;
+
+    return (caddr_t)prev_heap_top;
 }
 
 int _stat(const char *file, struct stat *st)
