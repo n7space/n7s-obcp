@@ -55,8 +55,9 @@ extern void initialise_monitor_handles(void);
 
 #define NUM_VALUES 10
 
-/* MicroPython heap */
-static char mp_heap[16 * 1024];
+/* FreeRTOS queues for packet exchange */
+static QueueHandle_t xChannelQueues[2] = {NULL, NULL};
+#define QUEUE_LENGTH 5
 
 /* Printf mutex for thread-safe output */
 static SemaphoreHandle_t xPrintMutex = NULL;
@@ -103,18 +104,20 @@ static const char *mp_script =
         "        count += 1\n"
         "    except:\n"
         "        pass\n"
+        "    i = i + 1\n"
         "    obcpdatapool.writeintparameter(100, count)\n"
         "    obcptime.wait(100)\n";
 
     static const char *mp_out_script =
         "import obcppackets\n"
         "import obcpdatapool\n"
+        "import obcpio\n"
         "count = 0\n"
         "while count < %d:\n"
         "    data = obcppackets.receivepacket(1, 100)\n"
         "    if data:\n"
         "        value = data[0]\n"
-        "        print('[OUT-PY] Received:', value)\n"
+        "        obcpio.write('OBCP received: ' + str(value))\n"
         "        count += 1\n"
         "    obcpdatapool.writeintparameter(101, count)\n";
 /* Task handles */
@@ -131,17 +134,99 @@ void vInTask(void *pvParameters);
 void vMpyTask(void *pvParameters);
 void vOutTask(void *pvParameters);
 
+/* Thread local accessor */
 uintptr_t get_thread_local_value(uint32_t index)
 {
     return (uintptr_t)pvTaskGetThreadLocalStoragePointer(NULL, index);
 }
 
+/* FreeRTOS specific mocks */
+bool obcp_wait(const uint32_t milliseconds)
+{
+    vTaskDelay(pdMS_TO_TICKS(milliseconds));
+    return true;
+}
+
+bool obcp_send_packet(const uint32_t channel, const uint32_t length, const char *const data)
+{
+    if (channel > CHANNEL_OUT || xChannelQueues[channel] == NULL)
+    {
+        return false;
+    }
+    if (length > MAX_PACKET_SIZE)
+    {
+        return false;
+    }
+
+    packet_t pkt;
+    pkt.length = length;
+    memcpy(pkt.data, data, length);
+
+    safe_printf("[QUEUE] Sending %lu bytes to channel %lu\n", (unsigned long)length, (unsigned long)channel);
+
+    if (xQueueSend(xChannelQueues[channel], &pkt, pdMS_TO_TICKS(100)) != pdTRUE)
+    {
+        safe_printf("[QUEUE] Failed to send - queue full\n");
+        return false;
+    }
+    return true;
+}
+
+bool obcp_receive_packet(const uint32_t channel, uint32_t *length, char *data, uint32_t timeout_milliseconds)
+{
+    if (channel > CHANNEL_OUT || xChannelQueues[channel] == NULL)
+    {
+        return false;
+    }
+
+    packet_t pkt;
+    TickType_t ticks = (timeout_milliseconds == 0) ? 0 : pdMS_TO_TICKS(timeout_milliseconds);
+
+    if (xQueueReceive(xChannelQueues[channel], &pkt, ticks) != pdTRUE)
+    {
+        return false;
+    }
+
+    if (pkt.length > *length)
+    {
+        return false;
+    }
+
+    *length = pkt.length;
+    memcpy(data, pkt.data, pkt.length);
+    safe_printf("[QUEUE] Received %lu bytes from channel %lu\n", (unsigned long)pkt.length, (unsigned long)channel);
+    return true;
+}
+
+bool obcp_is_packet_available(const uint32_t channel)
+{
+    if (channel > CHANNEL_OUT || xChannelQueues[channel] == NULL)
+    {
+        return false;
+    }
+    return uxQueueMessagesWaiting(xChannelQueues[channel]) > 0;
+}
+
+bool obcp_write(const char *text, size_t length)
+{
+    safe_printf(text);
+}
+
 int main(void)
 {
-    channels_init_context();
-    datapool_init_context();
+    xChannelQueues[CHANNEL_IN] = xQueueCreate(QUEUE_LENGTH, sizeof(packet_t));
+    xChannelQueues[CHANNEL_OUT] = xQueueCreate(QUEUE_LENGTH, sizeof(packet_t));
 
+    // Use standard mocks for datapool - thread (un)safety should not be an issue
+    datapool_init_context();
+    // Register FreeRTOS specific mocks, which are thread safe and time aware
+    obcp_engine_context.obcp_wait = obcp_wait;
+    obcp_engine_context.obcp_send_packet = obcp_send_packet;
+    obcp_engine_context.obcp_receive_packet = obcp_receive_packet;
+    obcp_engine_context.obcp_is_packet_available = obcp_is_packet_available;
     obcp_engine_context.obcp_engine_get_thread_local_value = get_thread_local_value;
+    obcp_engine_context.obcp_write = obcp_write;
+
     initialise_monitor_handles();
     queues_clear();
 
@@ -149,21 +234,21 @@ int main(void)
 
     xTaskCreate(vInTask,
                 "IN",
-                2048,
+                4096,
                 NULL,
                 2,
                 &xInTaskHandle);
 
     xTaskCreate(vMpyTask,
                 "MPy",
-                2048,
+                8192,
                 NULL,
                 1,
                 &xMpyTaskHandle);
 
     xTaskCreate(vOutTask,
                 "OUT",
-                2048,
+                4096,
                 NULL,
                 1,
                 &xOutTaskHandle);
@@ -181,6 +266,7 @@ void vInTask(void *pvParameters)
 {
     (void)pvParameters;
     mp_state_ctx_t mp_state_ctx;
+    char mp_heap[2 * 1024];
 
     safe_printf("[IN] Task started\n");
 
@@ -213,6 +299,7 @@ void vMpyTask(void *pvParameters)
 {
     (void)pvParameters;
     mp_state_ctx_t mp_state_ctx;
+    char mp_heap[4 * 1024];
 
     safe_printf("[MPy] Task started\n");
 
@@ -234,6 +321,7 @@ void vOutTask(void *pvParameters)
 {
     (void)pvParameters;
     mp_state_ctx_t mp_state_ctx;
+    char mp_heap[3 * 1024];
 
     safe_printf("[OUT] Task started\n");
 
