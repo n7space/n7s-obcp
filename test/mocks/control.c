@@ -1,4 +1,5 @@
 #include "control.h"
+#include "obcp_engine/obcpengine.h"
 
 uint32_t steps_count = 0;
 step_record_t steps[MAX_STEPS];
@@ -7,7 +8,7 @@ bool step_in_progress = false;
 bool beginstep_should_fail = false;
 bool endstep_should_fail = false;
 
-bool obcp_beginstep(const uint32_t id)
+bool mock_obcp_beginstep(const uint32_t id)
 {
     if (beginstep_should_fail)
     {
@@ -25,7 +26,7 @@ bool obcp_beginstep(const uint32_t id)
     return true;
 }
 
-bool obcp_endstep(const uint32_t id, const bool success)
+bool mock_obcp_endstep(const uint32_t id, const bool success)
 {
     if (endstep_should_fail)
     {
@@ -83,4 +84,10 @@ void control_set_beginstep_fail(bool should_fail)
 void control_set_endstep_fail(bool should_fail)
 {
     endstep_should_fail = should_fail;
+}
+
+void control_init_context()
+{
+    obcp_engine_context.obcp_beginstep = mock_obcp_beginstep;
+    obcp_engine_context.obcp_endstep = mock_obcp_endstep;
 }

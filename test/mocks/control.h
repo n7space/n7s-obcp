@@ -19,10 +19,11 @@ extern bool step_in_progress;
 extern bool beginstep_should_fail;
 extern bool endstep_should_fail;
 
-bool obcp_beginstep(const uint32_t id);
-bool obcp_endstep(const uint32_t id, const bool success);
+bool mock_obcp_beginstep(const uint32_t id);
+bool mock_obcp_endstep(const uint32_t id, const bool success);
 void control_clear(void);
 void control_set_beginstep_fail(bool should_fail);
 void control_set_endstep_fail(bool should_fail);
+void control_init_context();
 
 #endif

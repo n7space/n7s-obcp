@@ -28,14 +28,18 @@
 
 #include "py/obj.h"
 #include "py/runtime.h"
-#include "obcp_interface/obcpdatapool.h"
+#include "obcp_engine/obcpengine.h"
 
 // readintparameter(id): read an integer parameter with the given ID
 static mp_obj_t obcpdatapool_readintparameter(mp_obj_t id_obj)
 {
+    if (obcp_engine_context.obcp_read_int_parameter == NULL)
+    {
+        mp_raise_msg(&mp_type_RuntimeError, "obcp_read_int_parameter is not provided by the runtime");
+    }
     mp_uint_t id = mp_obj_get_uint(id_obj);
     int32_t value;
-    if (!obcp_read_int_parameter(id, &value))
+    if (!obcp_engine_context.obcp_read_int_parameter(id, &value))
     {
         mp_raise_msg(&mp_type_RuntimeError, "datapool access failed");
     }
@@ -46,9 +50,13 @@ static MP_DEFINE_CONST_FUN_OBJ_1(obcpdatapool_readintparameter_obj, obcpdatapool
 // writeintparameter(id, value): write an integer parameter with the given ID
 static mp_obj_t obcpdatapool_writeintparameter(mp_obj_t id_obj, mp_obj_t value_obj)
 {
+    if (obcp_engine_context.obcp_write_int_parameter == NULL)
+    {
+        mp_raise_msg(&mp_type_RuntimeError, "obcp_write_int_parameter is not provided by the runtime");
+    }
     mp_uint_t id = mp_obj_get_uint(id_obj);
     mp_int_t value = mp_obj_get_int(value_obj);
-    if (!obcp_write_int_parameter(id, value))
+    if (!obcp_engine_context.obcp_write_int_parameter(id, value))
     {
         mp_raise_msg(&mp_type_RuntimeError, "datapool access failed");
     }
@@ -59,9 +67,13 @@ static MP_DEFINE_CONST_FUN_OBJ_2(obcpdatapool_writeintparameter_obj, obcpdatapoo
 // readfloatparameter(id): read a float parameter with the given ID
 static mp_obj_t obcpdatapool_readfloatparameter(mp_obj_t id_obj)
 {
+    if (obcp_engine_context.obcp_read_float_parameter == NULL)
+    {
+        mp_raise_msg(&mp_type_RuntimeError, "obcp_read_float_parameter is not provided by the runtime");
+    }
     mp_uint_t id = mp_obj_get_uint(id_obj);
     float value;
-    if (!obcp_read_float_parameter(id, &value))
+    if (!obcp_engine_context.obcp_read_float_parameter(id, &value))
     {
         mp_raise_msg(&mp_type_RuntimeError, "datapool access failed");
     }
@@ -72,9 +84,13 @@ static MP_DEFINE_CONST_FUN_OBJ_1(obcpdatapool_readfloatparameter_obj, obcpdatapo
 // writefloatparameter(id, value): write a float parameter with the given ID
 static mp_obj_t obcpdatapool_writefloatparameter(mp_obj_t id_obj, mp_obj_t value_obj)
 {
+    if (obcp_engine_context.obcp_write_float_parameter == NULL)
+    {
+        mp_raise_msg(&mp_type_RuntimeError, "obcp_write_float_parameter is not provided by the runtime");
+    }
     mp_uint_t id = mp_obj_get_uint(id_obj);
     mp_float_t value = mp_obj_get_float(value_obj);
-    if (!obcp_write_float_parameter(id, value))
+    if (!obcp_engine_context.obcp_write_float_parameter(id, value))
     {
         mp_raise_msg(&mp_type_RuntimeError, "datapool access failed");
     }
@@ -85,9 +101,13 @@ static MP_DEFINE_CONST_FUN_OBJ_2(obcpdatapool_writefloatparameter_obj, obcpdatap
 // readboolparameter(id): read a boolean parameter with the given ID
 static mp_obj_t obcpdatapool_readboolparameter(mp_obj_t id_obj)
 {
+    if (obcp_engine_context.obcp_read_bool_parameter == NULL)
+    {
+        mp_raise_msg(&mp_type_RuntimeError, "obcp_read_bool_parameter is not provided by the runtime");
+    }
     mp_uint_t id = mp_obj_get_uint(id_obj);
     bool value;
-    if (!obcp_read_bool_parameter(id, &value))
+    if (!obcp_engine_context.obcp_read_bool_parameter(id, &value))
     {
         mp_raise_msg(&mp_type_RuntimeError, "datapool access failed");
     }
@@ -98,9 +118,13 @@ static MP_DEFINE_CONST_FUN_OBJ_1(obcpdatapool_readboolparameter_obj, obcpdatapoo
 // writeboolparameter(id, value): write a boolean parameter with the given ID
 static mp_obj_t obcpdatapool_writeboolparameter(mp_obj_t id_obj, mp_obj_t value_obj)
 {
+    if (obcp_engine_context.obcp_write_bool_parameter == NULL)
+    {
+        mp_raise_msg(&mp_type_RuntimeError, "obcp_write_bool_parameter is not provided by the runtime");
+    }
     mp_uint_t id = mp_obj_get_uint(id_obj);
     bool value = mp_obj_is_true(value_obj);
-    if (!obcp_write_bool_parameter(id, value))
+    if (!obcp_engine_context.obcp_write_bool_parameter(id, value))
     {
         mp_raise_msg(&mp_type_RuntimeError, "datapool access failed");
     }

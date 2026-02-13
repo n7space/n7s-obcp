@@ -10,7 +10,6 @@
  *
  * @return void
  */
-
-void obcp_send_event(const uint32_t event_id);
+typedef void (*obcp_send_event_t)(const uint32_t event_id);
 
 #endif

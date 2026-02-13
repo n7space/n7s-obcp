@@ -11,7 +11,7 @@
  *
  * @return bool True if successful, false otherwise.
  */
-bool obcp_wait(const uint32_t milliseconds);
+typedef bool (*obcp_wait_t)(const uint32_t milliseconds);
 
 /**
  * @brief Wait until a specific absolute time.
@@ -21,7 +21,7 @@ bool obcp_wait(const uint32_t milliseconds);
  *
  * @return bool True if successful, false otherwise.
  */
-bool obcp_waituntil(const uint32_t seconds, const uint32_t milliseconds);
+typedef bool (*obcp_waituntil_t)(const uint32_t seconds, const uint32_t milliseconds);
 
 /**
  * @brief Get the current system time.
@@ -31,6 +31,6 @@ bool obcp_waituntil(const uint32_t seconds, const uint32_t milliseconds);
  *
  * @return bool True if successful, false otherwise.
  */
-bool obcp_gettime(uint32_t *seconds, uint32_t *milliseconds);
+typedef bool (*obcp_gettime_t)(uint32_t *seconds, uint32_t *milliseconds);
 
 #endif

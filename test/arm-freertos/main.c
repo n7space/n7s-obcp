@@ -24,9 +24,9 @@
 #include "semphr.h"
 #include "port/micropython_embed.h"
 #include "../mocks/channels.h"
+#include "../mocks/datapool.h"
 #include "obcpengine.h"
 #include "py/mpstate.h"
-#include "obcp_interface/obcpdatapool.h"
 
 #define SYS_EXIT 0x18
 
@@ -138,6 +138,9 @@ uintptr_t get_thread_local_value(uint32_t index)
 
 int main(void)
 {
+    channels_init_context();
+    datapool_init_context();
+
     obcp_engine_context.obcp_engine_get_thread_local_value = get_thread_local_value;
     initialise_monitor_handles();
     queues_clear();
@@ -196,7 +199,7 @@ void vInTask(void *pvParameters)
 
     /* Read how many values the script says it sent */
     int32_t sent_count = 0;
-    if (obcp_read_int_parameter(100, &sent_count))
+    if (mock_obcp_read_int_parameter(100, &sent_count))
     {
         values_sent = sent_count;
     }
@@ -249,7 +252,7 @@ void vOutTask(void *pvParameters)
 
     /* Read how many values the script says it received */
     int32_t recv_count = 0;
-    if (obcp_read_int_parameter(101, &recv_count))
+    if (mock_obcp_read_int_parameter(101, &recv_count))
     {
         values_received = recv_count;
     }

@@ -6,7 +6,6 @@
 
 #include "unity.h"
 #include "port/micropython_embed.h"
-#include "obcp_interface/obcpio.h"
 #include "test_script.h"
 #include "../mocks/io.h"
 #include "../mocks/datapool.h"
@@ -93,7 +92,7 @@ void test_exceptionOnWriteFailure()
 
     // Verify exception was caught by checking datapool parameter
     int32_t result;
-    TEST_ASSERT_TRUE(obcp_read_int_parameter(1, &result));
+    TEST_ASSERT_TRUE(mock_obcp_read_int_parameter(1, &result));
     TEST_ASSERT_EQUAL(12345, result);
 
     // Verify no output was written
@@ -102,6 +101,9 @@ void test_exceptionOnWriteFailure()
 
 int main()
 {
+    io_init_context();
+    datapool_init_context();
+
     UNITY_BEGIN();
 
     RUN_TEST(test_singleWrite);

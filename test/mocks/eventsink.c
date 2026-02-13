@@ -1,9 +1,10 @@
 #include "eventsink.h"
+#include "obcp_engine/obcpengine.h"
 
 uint32_t events_count = 0;
 uint32_t events[MAX_EVENTS];
 
-void obcp_send_event(const uint32_t event_id)
+void mock_obcp_send_event(const uint32_t event_id)
 {
     if (events_count < MAX_EVENTS)
     {
@@ -18,4 +19,9 @@ void events_clear()
     {
         events[i] = 0;
     }
+}
+
+void eventsink_init_context()
+{
+    obcp_engine_context.obcp_send_event = mock_obcp_send_event;
 }

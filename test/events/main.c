@@ -6,7 +6,6 @@
 
 #include "unity.h"
 #include "port/micropython_embed.h"
-#include "obcp_interface/obcpevents.h"
 #include "test_script.h"
 #include "../mocks/eventsink.h"
 
@@ -54,6 +53,8 @@ void test_eventsAreSentPrecompiled()
 
 int main()
 {
+    eventsink_init_context();
+
     UNITY_BEGIN();
 
     RUN_TEST(test_eventsAreSent);

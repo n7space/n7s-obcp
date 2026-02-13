@@ -12,7 +12,7 @@
  *
  * @return true if the parameter was read successfully, false otherwise.
  */
-bool obcp_read_int_parameter(const uint32_t id, int32_t *value);
+typedef bool (*obcp_read_int_parameter_t)(const uint32_t id, int32_t *value);
 
 /**
  * @brief Write an integer or enumerated parameter to the on-board datapool.
@@ -22,7 +22,7 @@ bool obcp_read_int_parameter(const uint32_t id, int32_t *value);
  *
  * @return true if the parameter was written successfully, false otherwise.
  */
-bool obcp_write_int_parameter(const uint32_t id, const int32_t value);
+typedef bool (*obcp_write_int_parameter_t)(const uint32_t id, const int32_t value);
 
 /**
  * @brief Read a float parameter from the on-board datapool.
@@ -32,7 +32,7 @@ bool obcp_write_int_parameter(const uint32_t id, const int32_t value);
  *
  * @return true if the parameter was read successfully, false otherwise.
  */
-bool obcp_read_float_parameter(const uint32_t id, float *value);
+typedef bool (*obcp_read_float_parameter_t)(const uint32_t id, float *value);
 
 /**
  * @brief Write a float parameter to the on-board datapool.
@@ -42,7 +42,7 @@ bool obcp_read_float_parameter(const uint32_t id, float *value);
  *
  * @return true if the parameter was written successfully, false otherwise.
  */
-bool obcp_write_float_parameter(const uint32_t id, const float value);
+typedef bool (*obcp_write_float_parameter_t)(const uint32_t id, const float value);
 
 /**
  * @brief Read a boolean parameter from the on-board datapool.
@@ -52,7 +52,7 @@ bool obcp_write_float_parameter(const uint32_t id, const float value);
  *
  * @return true if the parameter was read successfully, false otherwise.
  */
-bool obcp_read_bool_parameter(const uint32_t id, bool *value);
+typedef bool (*obcp_read_bool_parameter_t)(const uint32_t id, bool *value);
 
 /**
  * @brief Write a boolean parameter to the on-board datapool.
@@ -62,6 +62,6 @@ bool obcp_read_bool_parameter(const uint32_t id, bool *value);
  *
  * @return true if the parameter was written successfully, false otherwise.
  */
-bool obcp_write_bool_parameter(const uint32_t id, const bool value);
+typedef bool (*obcp_write_bool_parameter_t)(const uint32_t id, const bool value);
 
 #endif

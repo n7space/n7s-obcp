@@ -6,8 +6,6 @@
 
 #include "unity.h"
 #include "port/micropython_embed.h"
-#include "obcp_interface/obcppackets.h"
-#include "obcp_interface/obcpdatapool.h"
 #include "test_script.h"
 #include "../mocks/channels.h"
 #include "../mocks/datapool.h"
@@ -41,7 +39,7 @@ void test_receivePacket()
 
     // C sends a packet
     const char payload[] = {42};
-    TEST_ASSERT_TRUE(obcp_send_packet(0, sizeof(payload), payload));
+    TEST_ASSERT_TRUE(mock_obcp_send_packet(0, sizeof(payload), payload));
 
     int stack_top;
     mp_embed_init(&heap[0], sizeof(heap), &stack_top);
@@ -49,11 +47,11 @@ void test_receivePacket()
     mp_embed_deinit();
 
     // Verify packet was consumed (no longer available)
-    TEST_ASSERT_FALSE(obcp_is_packet_available(0));
+    TEST_ASSERT_FALSE(mock_obcp_is_packet_available(0));
 
     // Verify received value
     int32_t received_value;
-    TEST_ASSERT_TRUE(obcp_read_int_parameter(1, &received_value));
+    TEST_ASSERT_TRUE(mock_obcp_read_int_parameter(1, &received_value));
     TEST_ASSERT_EQUAL(42, received_value);
 }
 
@@ -70,10 +68,10 @@ void test_sendPacket()
     mp_embed_deinit();
 
     // C verifies the packet was sent
-    TEST_ASSERT_TRUE(obcp_is_packet_available(1));
+    TEST_ASSERT_TRUE(mock_obcp_is_packet_available(1));
     char buffer[10];
     uint32_t length = sizeof(buffer);
-    TEST_ASSERT_TRUE(obcp_receive_packet(1, &length, buffer, 0));
+    TEST_ASSERT_TRUE(mock_obcp_receive_packet(1, &length, buffer, 0));
     TEST_ASSERT_EQUAL(3, length);
     TEST_ASSERT_EQUAL(7, buffer[0]);
     TEST_ASSERT_EQUAL(8, buffer[1]);
@@ -94,19 +92,19 @@ void test_sendMultipleChannels()
     mp_embed_deinit();
 
     // Verify packets on all three channels
-    TEST_ASSERT_TRUE(obcp_is_packet_available(0));
-    TEST_ASSERT_TRUE(obcp_is_packet_available(1));
-    TEST_ASSERT_TRUE(obcp_is_packet_available(2));
+    TEST_ASSERT_TRUE(mock_obcp_is_packet_available(0));
+    TEST_ASSERT_TRUE(mock_obcp_is_packet_available(1));
+    TEST_ASSERT_TRUE(mock_obcp_is_packet_available(2));
 
     char buffer[10];
     uint32_t length = sizeof(buffer);
-    TEST_ASSERT_TRUE(obcp_receive_packet(0, &length, buffer, 0));
+    TEST_ASSERT_TRUE(mock_obcp_receive_packet(0, &length, buffer, 0));
     TEST_ASSERT_EQUAL(10, buffer[0]);
     length = sizeof(buffer);
-    TEST_ASSERT_TRUE(obcp_receive_packet(1, &length, buffer, 0));
+    TEST_ASSERT_TRUE(mock_obcp_receive_packet(1, &length, buffer, 0));
     TEST_ASSERT_EQUAL(20, buffer[0]);
     length = sizeof(buffer);
-    TEST_ASSERT_TRUE(obcp_receive_packet(2, &length, buffer, 0));
+    TEST_ASSERT_TRUE(mock_obcp_receive_packet(2, &length, buffer, 0));
     TEST_ASSERT_EQUAL(30, buffer[0]);
 }
 
@@ -121,9 +119,9 @@ void test_processPacketsInLoop()
         "        obcppackets.sendpacket(1, bytes([value]))\n";
 
     // C sends three packets with values 5, 10, 15
-    TEST_ASSERT_TRUE(obcp_send_packet(0, 1, "\x05"));
-    TEST_ASSERT_TRUE(obcp_send_packet(0, 1, "\x0A"));
-    TEST_ASSERT_TRUE(obcp_send_packet(0, 1, "\x0F"));
+    TEST_ASSERT_TRUE(mock_obcp_send_packet(0, 1, "\x05"));
+    TEST_ASSERT_TRUE(mock_obcp_send_packet(0, 1, "\x0A"));
+    TEST_ASSERT_TRUE(mock_obcp_send_packet(0, 1, "\x0F"));
 
     int stack_top;
     mp_embed_init(&heap[0], sizeof(heap), &stack_top);
@@ -133,13 +131,13 @@ void test_processPacketsInLoop()
     // Verify processed packets on channel 1 (incremented by 1)
     char buffer[10];
     uint32_t length = sizeof(buffer);
-    TEST_ASSERT_TRUE(obcp_receive_packet(1, &length, buffer, 0));
+    TEST_ASSERT_TRUE(mock_obcp_receive_packet(1, &length, buffer, 0));
     TEST_ASSERT_EQUAL(6, buffer[0]);
     length = sizeof(buffer);
-    TEST_ASSERT_TRUE(obcp_receive_packet(1, &length, buffer, 0));
+    TEST_ASSERT_TRUE(mock_obcp_receive_packet(1, &length, buffer, 0));
     TEST_ASSERT_EQUAL(11, buffer[0]);
     length = sizeof(buffer);
-    TEST_ASSERT_TRUE(obcp_receive_packet(1, &length, buffer, 0));
+    TEST_ASSERT_TRUE(mock_obcp_receive_packet(1, &length, buffer, 0));
     TEST_ASSERT_EQUAL(16, buffer[0]);
 }
 
@@ -164,7 +162,7 @@ void test_sendFailureQueueFull()
 
     // Verify only MAX_PACKETS (3) were successfully sent
     int32_t success_count;
-    TEST_ASSERT_TRUE(obcp_read_int_parameter(10, &success_count));
+    TEST_ASSERT_TRUE(mock_obcp_read_int_parameter(10, &success_count));
     TEST_ASSERT_EQUAL(3, success_count);
 }
 
@@ -186,7 +184,7 @@ void test_receiveFailureNoPacket()
 
     // Verify None was returned (value 99)
     int32_t result;
-    TEST_ASSERT_TRUE(obcp_read_int_parameter(20, &result));
+    TEST_ASSERT_TRUE(mock_obcp_read_int_parameter(20, &result));
     TEST_ASSERT_EQUAL(99, result);
 }
 
@@ -208,9 +206,9 @@ void test_isPacketAvailable()
 
     // Verify before: not available, after: available
     int32_t before, after;
-    TEST_ASSERT_TRUE(obcp_read_int_parameter(30, &before));
+    TEST_ASSERT_TRUE(mock_obcp_read_int_parameter(30, &before));
     TEST_ASSERT_EQUAL(0, before);
-    TEST_ASSERT_TRUE(obcp_read_int_parameter(31, &after));
+    TEST_ASSERT_TRUE(mock_obcp_read_int_parameter(31, &after));
     TEST_ASSERT_EQUAL(1, after);
 }
 
@@ -233,9 +231,9 @@ void test_canSendPacket()
 
     // Verify before: can send, after: cannot send (queue full)
     int32_t before, after;
-    TEST_ASSERT_TRUE(obcp_read_int_parameter(40, &before));
+    TEST_ASSERT_TRUE(mock_obcp_read_int_parameter(40, &before));
     TEST_ASSERT_EQUAL(1, before);
-    TEST_ASSERT_TRUE(obcp_read_int_parameter(41, &after));
+    TEST_ASSERT_TRUE(mock_obcp_read_int_parameter(41, &after));
     TEST_ASSERT_EQUAL(0, after);
 }
 
@@ -262,9 +260,9 @@ void test_getChannelWithPacketAvailable()
 
     // Verify before: None (999), after: first channel (2)
     int32_t before, after;
-    TEST_ASSERT_TRUE(obcp_read_int_parameter(50, &before));
+    TEST_ASSERT_TRUE(mock_obcp_read_int_parameter(50, &before));
     TEST_ASSERT_EQUAL(999, before);
-    TEST_ASSERT_TRUE(obcp_read_int_parameter(51, &after));
+    TEST_ASSERT_TRUE(mock_obcp_read_int_parameter(51, &after));
     TEST_ASSERT_EQUAL(2, after);
 }
 
@@ -276,10 +274,10 @@ void test_precompiledPackets()
     mp_embed_deinit();
 
     // Verify packet was sent on channel 3
-    TEST_ASSERT_TRUE(obcp_is_packet_available(3));
+    TEST_ASSERT_TRUE(mock_obcp_is_packet_available(3));
     char buffer[10];
     uint32_t length = sizeof(buffer);
-    TEST_ASSERT_TRUE(obcp_receive_packet(3, &length, buffer, 0));
+    TEST_ASSERT_TRUE(mock_obcp_receive_packet(3, &length, buffer, 0));
     TEST_ASSERT_EQUAL(4, length);
     TEST_ASSERT_EQUAL('T', buffer[0]);
     TEST_ASSERT_EQUAL('E', buffer[1]);
@@ -289,6 +287,9 @@ void test_precompiledPackets()
 
 int main()
 {
+    channels_init_context();
+    datapool_init_context();
+
     UNITY_BEGIN();
 
     RUN_TEST(test_receivePacket);

@@ -46,6 +46,7 @@ $(EMBED_GENHDR):
 # ============================================================================
 
 COMMON_CFLAGS = -I.
+COMMON_CFLAGS += -I$(ENGINE_DIR)
 COMMON_CFLAGS += -I$(UNITY_DIR)
 COMMON_CFLAGS += -I$(SRC_DIR)
 COMMON_CFLAGS += -I$(EMBED_DIR)
@@ -90,6 +91,7 @@ endef
 # ============================================================================
 
 COMMON_SRC = $(UNITY_DIR)/unity.c
+COMMON_SRC += $(wildcard $(ENGINE_DIR)/*.c)
 COMMON_SRC += $(wildcard $(EMBED_DIR)/*/*.c)
 COMMON_SRC += $(wildcard $(EMBED_DIR)/*/*/*.c)
 COMMON_SRC += $(wildcard $(MOD_DIR)/*/*.c)

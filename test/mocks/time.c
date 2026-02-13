@@ -1,9 +1,10 @@
 #include "time.h"
+#include "obcp_engine/obcpengine.h"
 #include <string.h>
 
 mock_time_t mock_time = {0, 0};
 
-bool obcp_wait(const uint32_t milliseconds)
+bool mock_obcp_wait(const uint32_t milliseconds)
 {
     mock_time.milliseconds += milliseconds;
     
@@ -16,7 +17,7 @@ bool obcp_wait(const uint32_t milliseconds)
     return true;
 }
 
-bool obcp_waituntil(const uint32_t seconds, const uint32_t milliseconds)
+bool mock_obcp_waituntil(const uint32_t seconds, const uint32_t milliseconds)
 {
     if (seconds > mock_time.seconds || 
         (seconds == mock_time.seconds && milliseconds > mock_time.milliseconds))
@@ -29,7 +30,7 @@ bool obcp_waituntil(const uint32_t seconds, const uint32_t milliseconds)
     return false;
 }
 
-bool obcp_gettime(uint32_t *seconds, uint32_t *milliseconds)
+bool mock_obcp_gettime(uint32_t *seconds, uint32_t *milliseconds)
 {
     if (seconds == NULL || milliseconds == NULL)
     {
@@ -52,4 +53,11 @@ void time_clear(void)
 {
     mock_time.seconds = 0;
     mock_time.milliseconds = 0;
+}
+
+void time_init_context()
+{
+    obcp_engine_context.obcp_wait = mock_obcp_wait;
+    obcp_engine_context.obcp_waituntil = mock_obcp_waituntil;
+    obcp_engine_context.obcp_gettime = mock_obcp_gettime;
 }

@@ -28,13 +28,17 @@
 
 #include "py/obj.h"
 #include "py/runtime.h"
-#include "obcp_interface/obcppackets.h"
+#include "obcp_engine/obcpengine.h"
 
 // ispacketavailable(channel): check if a packet is available on the given channel
 static mp_obj_t obcppackets_ispacketavailable(mp_obj_t channel_obj)
 {
+    if (obcp_engine_context.obcp_is_packet_available == NULL)
+    {
+        mp_raise_msg(&mp_type_RuntimeError, "obcp_is_packet_available is not provided by the runtime");
+    }
     mp_uint_t channel = mp_obj_get_uint(channel_obj);
-    bool available = obcp_is_packet_available(channel);
+    bool available = obcp_engine_context.obcp_is_packet_available(channel);
     return mp_obj_new_bool(available);
 }
 static MP_DEFINE_CONST_FUN_OBJ_1(obcppackets_ispacketavailable_obj, obcppackets_ispacketavailable);
@@ -42,8 +46,12 @@ static MP_DEFINE_CONST_FUN_OBJ_1(obcppackets_ispacketavailable_obj, obcppackets_
 // getchannelwithpacketavailable(): get the first channel with a packet available, or None if none available
 static mp_obj_t obcppackets_getchannelwithpacketavailable(void)
 {
+    if (obcp_engine_context.obcp_get_channel_with_packet_available == NULL)
+    {
+        mp_raise_msg(&mp_type_RuntimeError, "obcp_get_channel_with_packet_available is not provided by the runtime");
+    }
     uint32_t channel = 0;
-    if (!obcp_get_channel_with_packet_available(&channel))
+    if (!obcp_engine_context.obcp_get_channel_with_packet_available(&channel))
     {
         return mp_const_none;
     }
@@ -54,8 +62,12 @@ static MP_DEFINE_CONST_FUN_OBJ_0(obcppackets_getchannelwithpacketavailable_obj, 
 // cansendpacket(channel): check if a packet can be sent on the given channel
 static mp_obj_t obcppackets_cansendpacket(mp_obj_t channel_obj)
 {
+    if (obcp_engine_context.obcp_can_send_packet == NULL)
+    {
+        mp_raise_msg(&mp_type_RuntimeError, "obcp_can_send_packet is not provided by the runtime");
+    }
     mp_uint_t channel = mp_obj_get_uint(channel_obj);
-    bool can_send = obcp_can_send_packet(channel);
+    bool can_send = obcp_engine_context.obcp_can_send_packet(channel);
     return mp_obj_new_bool(can_send);
 }
 static MP_DEFINE_CONST_FUN_OBJ_1(obcppackets_cansendpacket_obj, obcppackets_cansendpacket);
@@ -63,13 +75,17 @@ static MP_DEFINE_CONST_FUN_OBJ_1(obcppackets_cansendpacket_obj, obcppackets_cans
 // sendpacket(channel, data): send a packet on the given channel
 static mp_obj_t obcppackets_sendpacket(mp_obj_t channel_obj, mp_obj_t data_obj)
 {
+    if (obcp_engine_context.obcp_send_packet == NULL)
+    {
+        mp_raise_msg(&mp_type_RuntimeError, "obcp_send_packet is not provided by the runtime");
+    }
     mp_uint_t channel = mp_obj_get_uint(channel_obj);
 
     // Get buffer info from bytes-like object
     mp_buffer_info_t bufinfo;
     mp_get_buffer_raise(data_obj, &bufinfo, MP_BUFFER_READ);
 
-    if (!obcp_send_packet(channel, bufinfo.len, (const char *)bufinfo.buf))
+    if (!obcp_engine_context.obcp_send_packet(channel, bufinfo.len, (const char *)bufinfo.buf))
     {
         mp_raise_msg(&mp_type_RuntimeError, "failed to send packet");
     }
@@ -81,13 +97,17 @@ static MP_DEFINE_CONST_FUN_OBJ_2(obcppackets_sendpacket_obj, obcppackets_sendpac
 // receivepacket(channel, timeout_ms): receive a packet from the given channel, or None if no packet received
 static mp_obj_t obcppackets_receivepacket(mp_obj_t channel_obj, mp_obj_t timeout_obj)
 {
+    if (obcp_engine_context.obcp_receive_packet == NULL)
+    {
+        mp_raise_msg(&mp_type_RuntimeError, "obcp_receive_packet is not provided by the runtime");
+    }
     mp_uint_t channel = mp_obj_get_uint(channel_obj);
     mp_uint_t timeout_ms = mp_obj_get_uint(timeout_obj);
 
     char buffer[OBCP_PACKETS_MAX_PACKET_LENGTH];
     uint32_t length = OBCP_PACKETS_MAX_PACKET_LENGTH;
 
-    if (!obcp_receive_packet(channel, &length, buffer, timeout_ms))
+    if (!obcp_engine_context.obcp_receive_packet(channel, &length, buffer, timeout_ms))
     {
         return mp_const_none;
     }

@@ -5,7 +5,6 @@
 
 #include "unity.h"
 #include "port/micropython_embed.h"
-#include "obcp_interface/obcpdatapool.h"
 #include "test_script.h"
 #include "../mocks/datapool.h"
 
@@ -31,7 +30,7 @@ void test_datapool()
         "obcpdatapool.writeintparameter(1, result)\n";
 
     // C sets initial value
-    obcp_write_int_parameter(1, 42);
+    mock_obcp_write_int_parameter(1, 42);
 
     int stack_top;
     mp_embed_init(&heap[0], sizeof(heap), &stack_top);
@@ -40,7 +39,7 @@ void test_datapool()
 
     // C verifies the result (42 + 10 = 52)
     int32_t result;
-    TEST_ASSERT_TRUE(obcp_read_int_parameter(1, &result));
+    TEST_ASSERT_TRUE(mock_obcp_read_int_parameter(1, &result));
     TEST_ASSERT_EQUAL(52, result);
 }
 
@@ -55,16 +54,18 @@ void test_precompiledDatapool()
     int32_t int_val;
     float float_val;
     bool bool_val;
-    TEST_ASSERT_TRUE(obcp_read_int_parameter(100, &int_val));
+    TEST_ASSERT_TRUE(mock_obcp_read_int_parameter(100, &int_val));
     TEST_ASSERT_EQUAL(42, int_val);
-    TEST_ASSERT_TRUE(obcp_read_float_parameter(101, &float_val));
+    TEST_ASSERT_TRUE(mock_obcp_read_float_parameter(101, &float_val));
     TEST_ASSERT_FLOAT_WITHIN(0.01f, 3.14f, float_val);
-    TEST_ASSERT_TRUE(obcp_read_bool_parameter(102, &bool_val));
+    TEST_ASSERT_TRUE(mock_obcp_read_bool_parameter(102, &bool_val));
     TEST_ASSERT_TRUE(bool_val);
 }
 
 int main()
 {
+    datapool_init_context();
+
     UNITY_BEGIN();
 
     RUN_TEST(test_datapool);
