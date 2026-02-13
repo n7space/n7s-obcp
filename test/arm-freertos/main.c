@@ -26,6 +26,7 @@
 #include "../mocks/channels.h"
 #include "obcpengine.h"
 #include "py/mpstate.h"
+#include "obcp_interface/obcpdatapool.h"
 
 #define SYS_EXIT 0x18
 
@@ -82,12 +83,40 @@ static const char *mp_script =
     "while count < 10:\n"
     "    data = obcppackets.receivepacket(0, 100)\n"
     "    if data:\n"
-    "        value = data[0] | (data[1] << 8) | (data[2] << 16) | (data[3] << 24)\n"
+    "        value = data[0]\n"
     "        result = value * 2\n"
-    "        out = bytes([result & 0xFF, (result >> 8) & 0xFF, (result >> 16) & 0xFF, (result >> 24) & 0xFF])\n"
+    "        out = bytes([result])\n"
     "        obcppackets.sendpacket(1, out)\n"
-    "        count += 1\n";
+    "        count += 1\n"
+    "";
 
+    static const char *mp_in_script =
+        "import obcppackets\n"
+        "import obcpdatapool\n"
+        "import obcptime\n"
+        "count = 0\n"
+        "i = 1\n"
+        "while i <= %d:\n"
+        "    data = bytes([i])\n"
+        "    try:\n"
+        "        obcppackets.sendpacket(0, data)\n"
+        "        count += 1\n"
+        "    except:\n"
+        "        pass\n"
+        "    obcpdatapool.writeintparameter(100, count)\n"
+        "    obcptime.wait(100)\n";
+
+    static const char *mp_out_script =
+        "import obcppackets\n"
+        "import obcpdatapool\n"
+        "count = 0\n"
+        "while count < %d:\n"
+        "    data = obcppackets.receivepacket(1, 100)\n"
+        "    if data:\n"
+        "        value = data[0]\n"
+        "        print('[OUT-PY] Received:', value)\n"
+        "        count += 1\n"
+        "    obcpdatapool.writeintparameter(101, count)\n";
 /* Task handles */
 TaskHandle_t xInTaskHandle = NULL;
 TaskHandle_t xMpyTaskHandle = NULL;
@@ -117,7 +146,7 @@ int main(void)
 
     xTaskCreate(vInTask,
                 "IN",
-                256,
+                2048,
                 NULL,
                 2,
                 &xInTaskHandle);
@@ -131,7 +160,7 @@ int main(void)
 
     xTaskCreate(vOutTask,
                 "OUT",
-                256,
+                2048,
                 NULL,
                 1,
                 &xOutTaskHandle);
@@ -148,33 +177,28 @@ int main(void)
 void vInTask(void *pvParameters)
 {
     (void)pvParameters;
-    int32_t counter = 1;
+    mp_state_ctx_t mp_state_ctx;
 
     safe_printf("[IN] Task started\n");
 
     vTaskDelay(pdMS_TO_TICKS(100));
 
-    while (counter <= NUM_VALUES)
+    /* Set thread-local MicroPython state for this task */
+    vTaskSetThreadLocalStoragePointer(NULL, obcp_thread_local_value_index_mp_state, &mp_state_ctx);
+
+    char script_buf[512];
+    snprintf(script_buf, sizeof(script_buf), mp_in_script, NUM_VALUES);
+
+    int stack_top;
+    mp_embed_init(&mp_heap[0], sizeof(mp_heap), &stack_top);
+    mp_embed_exec_str(script_buf);
+    mp_embed_deinit();
+
+    /* Read how many values the script says it sent */
+    int32_t sent_count = 0;
+    if (obcp_read_int_parameter(100, &sent_count))
     {
-        while (!obcp_can_send_packet(CHANNEL_IN))
-        {
-            vTaskDelay(pdMS_TO_TICKS(10));
-        }
-
-        char packet[4];
-        packet[0] = counter & 0xFF;
-        packet[1] = (counter >> 8) & 0xFF;
-        packet[2] = (counter >> 16) & 0xFF;
-        packet[3] = (counter >> 24) & 0xFF;
-
-        if (obcp_send_packet(CHANNEL_IN, sizeof(packet), packet))
-        {
-            safe_printf("[IN] Sent: %d\n", (int)counter);
-            values_sent++;
-            counter++;
-        }
-
-        vTaskDelay(pdMS_TO_TICKS(100));
+        values_sent = sent_count;
     }
 
     safe_printf("[IN] Task complete, sent %d values\n", values_sent);
@@ -206,38 +230,28 @@ void vMpyTask(void *pvParameters)
 void vOutTask(void *pvParameters)
 {
     (void)pvParameters;
+    mp_state_ctx_t mp_state_ctx;
 
     safe_printf("[OUT] Task started\n");
 
     vTaskDelay(pdMS_TO_TICKS(200));
 
-    int timeout_count = 0;
-    const int max_timeout = 100;
+    /* Set thread-local MicroPython state for this task */
+    vTaskSetThreadLocalStoragePointer(NULL, obcp_thread_local_value_index_mp_state, &mp_state_ctx);
 
-    while (values_received < NUM_VALUES && timeout_count < max_timeout)
+    char script_buf[512];
+    snprintf(script_buf, sizeof(script_buf), mp_out_script, NUM_VALUES);
+
+    int stack_top;
+    mp_embed_init(&mp_heap[0], sizeof(mp_heap), &stack_top);
+    mp_embed_exec_str(script_buf);
+    mp_embed_deinit();
+
+    /* Read how many values the script says it received */
+    int32_t recv_count = 0;
+    if (obcp_read_int_parameter(101, &recv_count))
     {
-        if (obcp_is_packet_available(CHANNEL_OUT))
-        {
-            char packet[4];
-            uint32_t length = sizeof(packet);
-
-            if (obcp_receive_packet(CHANNEL_OUT, &length, packet, 0))
-            {
-                int32_t value = packet[0] |
-                                (packet[1] << 8) |
-                                (packet[2] << 16) |
-                                (packet[3] << 24);
-
-                safe_printf("[OUT] Received: %d\n", (int)value);
-                values_received++;
-                timeout_count = 0;
-            }
-        }
-        else
-        {
-            timeout_count++;
-            vTaskDelay(pdMS_TO_TICKS(100));
-        }
+        values_received = recv_count;
     }
 
     safe_printf("[OUT] Task complete, received %d values\n", values_received);
@@ -264,14 +278,14 @@ void vOutTask(void *pvParameters)
 void vApplicationStackOverflowHook(TaskHandle_t xTask, char *pcTaskName)
 {
     (void)xTask;
-    safe_printf("Stack overflow in task: %s\n", pcTaskName);
+    printf("Stack overflow in task: %s\n", pcTaskName);
     while (1)
         ;
 }
 
 void vApplicationMallocFailedHook(void)
 {
-    safe_printf("Malloc failed!\n");
+    printf("Malloc failed!\n");
     while (1)
         ;
 }
