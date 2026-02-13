@@ -1,4 +1,4 @@
-MICROPYTHON_TOP = micropython
+MICROPYTHON_TOP = micropython_clone
 USER_C_MODULES = obcpmods
 
 # Include the main makefile fragment to build the MicroPython component.

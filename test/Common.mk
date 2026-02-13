@@ -19,6 +19,7 @@ MPY_DIR = ../../src/micropython/mpy-cross/build
 MPY = $(MPY_DIR)/mpy-cross
 SRC_DIR = ../../src
 EMBED_DIR = $(SRC_DIR)/micropython_embed
+ENGINE_DIR = $(SRC_DIR)/obcp_engine
 MOD_DIR = $(SRC_DIR)/obcpmods
 MOCKS_DIR = ../mocks
 UNITY_DIR = ../unity

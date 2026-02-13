@@ -24,6 +24,8 @@
 #include "semphr.h"
 #include "port/micropython_embed.h"
 #include "../mocks/channels.h"
+#include "obcpengine.h"
+#include "py/mpstate.h"
 
 #define SYS_EXIT 0x18
 
@@ -100,8 +102,14 @@ void vInTask(void *pvParameters);
 void vMpyTask(void *pvParameters);
 void vOutTask(void *pvParameters);
 
+uintptr_t get_thread_local_value(uint32_t index)
+{
+    return (uintptr_t)pvTaskGetThreadLocalStoragePointer(NULL, index);
+}
+
 int main(void)
 {
+    obcp_engine_context.obcp_engine_get_thread_local_value = get_thread_local_value;
     initialise_monitor_handles();
     queues_clear();
 
@@ -177,10 +185,13 @@ void vInTask(void *pvParameters)
 void vMpyTask(void *pvParameters)
 {
     (void)pvParameters;
+    mp_state_ctx_t mp_state_ctx;
 
     safe_printf("[MPy] Task started\n");
 
     vTaskDelay(pdMS_TO_TICKS(50));
+
+    vTaskSetThreadLocalStoragePointer(NULL, obcp_thread_local_value_index_mp_state, &mp_state_ctx);
 
     int stack_top;
     mp_embed_init(&mp_heap[0], sizeof(mp_heap), &stack_top);
