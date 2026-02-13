@@ -30,6 +30,9 @@
 #include "py/runtime.h"
 #include "obcp_engine/obcpengine.h"
 
+// Not exposeed in OBCP Engine header
+extern obcp_engine_context_t obcp_engine_context;
+
 // wait(milliseconds): wait for the specified number of milliseconds
 static mp_obj_t obcptime_wait(mp_obj_t milliseconds_obj)
 {

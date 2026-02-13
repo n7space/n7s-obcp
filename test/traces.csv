@@ -1,12 +1,12 @@
 REQUIREMENT ID; TEST FOLDERS
-MBEP-FUN-470;
-MBEP-FUN-480;
-MBEP-FUN-490;
-MBEP-FUN-500;
-MBEP-FUN-510;
-MBEP-FUN-520;
-MBEP-FUN-530;
-MBEP-FUN-540;
+MBEP-FUN-470; N/A to engine, can be tested only in TASTE component
+MBEP-FUN-480; N/A to engine, can be tested only in TASTE component
+MBEP-FUN-490; N/A to engine, can be tested only in TASTE component
+MBEP-FUN-500; N/A to engine, can be tested only in TASTE component
+MBEP-FUN-510; arm-freertos
+MBEP-FUN-520; N/A to engine, can be tested only in TASTE component
+MBEP-FUN-530; N/A to engine, can be tested only in TASTE component
+MBEP-FUN-540; N/A to engine, can be tested only in TASTE component
 MBEP-FUN-550; time
 MBEP-FUN-560; packets
 MBEP-IF-310; datapool

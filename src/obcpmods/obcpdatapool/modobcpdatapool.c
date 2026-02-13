@@ -30,6 +30,9 @@
 #include "py/runtime.h"
 #include "obcp_engine/obcpengine.h"
 
+// Not exposeed in OBCP Engine header
+extern obcp_engine_context_t obcp_engine_context;
+
 // readintparameter(id): read an integer parameter with the given ID
 static mp_obj_t obcpdatapool_readintparameter(mp_obj_t id_obj)
 {

@@ -30,6 +30,9 @@
 #include "py/runtime.h"
 #include "obcp_engine/obcpengine.h"
 
+// Not exposeed in OBCP Engine header
+extern obcp_engine_context_t obcp_engine_context;
+
 // ispacketavailable(channel): check if a packet is available on the given channel
 static mp_obj_t obcppackets_ispacketavailable(mp_obj_t channel_obj)
 {

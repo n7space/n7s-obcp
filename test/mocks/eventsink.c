@@ -1,6 +1,9 @@
 #include "eventsink.h"
 #include "obcp_engine/obcpengine.h"
 
+// Not exposeed in OBCP Engine header
+extern obcp_engine_context_t obcp_engine_context;
+
 uint32_t events_count = 0;
 uint32_t events[MAX_EVENTS];
 

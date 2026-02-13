@@ -1,6 +1,9 @@
 #include "control.h"
 #include "obcp_engine/obcpengine.h"
 
+// Not exposeed in OBCP Engine header
+extern obcp_engine_context_t obcp_engine_context;
+
 uint32_t steps_count = 0;
 step_record_t steps[MAX_STEPS];
 uint32_t current_step_id = 0;

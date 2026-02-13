@@ -2,17 +2,10 @@
  * The MIT License (MIT)
  * Copyright (c) 2026 N7 Space sp. z o.o.
  *
- * FreeRTOS demo showing MicroPython integration with obcppackets
+ * FreeRTOS demo showing MicroPython multitasking and integration with obcppackets
  *
  * Architecture:
- *   IN Task -> Channel 0 -> MicroPython (*2) -> Channel 1 -> OUT Task
- */
-
-/**
- * TODO
- * This is a temporary test
- * The aim is to have a starting point when implementing
- * support for concurrently running OBCPs
+ *   MicroPython IN Task -> Channel 0 -> MicroPython Multiply Task -> Channel 1 -> MicroPython OUT Task
  */
 
 #include <stdio.h>
@@ -22,11 +15,9 @@
 #include "FreeRTOS.h"
 #include "task.h"
 #include "semphr.h"
-#include "port/micropython_embed.h"
-#include "../mocks/channels.h"
 #include "../mocks/datapool.h"
+#include "../mocks/channels.h"
 #include "obcpengine.h"
-#include "py/mpstate.h"
 
 #define SYS_EXIT 0x18
 
@@ -62,7 +53,7 @@ static QueueHandle_t xChannelQueues[2] = {NULL, NULL};
 /* Printf mutex for thread-safe output */
 static SemaphoreHandle_t xPrintMutex = NULL;
 
-static void safe_printf(const char *fmt, ...)
+static inline void safe_printf(const char *fmt, ...)
 {
     va_list args;
     if (xPrintMutex != NULL)
@@ -78,6 +69,7 @@ static void safe_printf(const char *fmt, ...)
     }
 }
 
+/* Micropython scripts */
 static const char *mp_script =
     "import obcppackets\n"
     "count = 0\n"
@@ -91,7 +83,7 @@ static const char *mp_script =
     "        count += 1\n"
     "";
 
-    static const char *mp_in_script =
+static const char *mp_in_script =
         "import obcppackets\n"
         "import obcpdatapool\n"
         "import obcptime\n"
@@ -108,7 +100,7 @@ static const char *mp_script =
         "    obcpdatapool.writeintparameter(100, count)\n"
         "    obcptime.wait(100)\n";
 
-    static const char *mp_out_script =
+static const char *mp_out_script =
         "import obcppackets\n"
         "import obcpdatapool\n"
         "import obcpio\n"
@@ -120,6 +112,7 @@ static const char *mp_script =
         "        obcpio.write('OBCP received: ' + str(value))\n"
         "        count += 1\n"
         "    obcpdatapool.writeintparameter(101, count)\n";
+
 /* Task handles */
 TaskHandle_t xInTaskHandle = NULL;
 TaskHandle_t xMpyTaskHandle = NULL;
@@ -134,10 +127,15 @@ void vInTask(void *pvParameters);
 void vMpyTask(void *pvParameters);
 void vOutTask(void *pvParameters);
 
-/* Thread local accessor */
+/* Thread local accessors */
 uintptr_t get_thread_local_value(uint32_t index)
 {
     return (uintptr_t)pvTaskGetThreadLocalStoragePointer(NULL, index);
+}
+
+void set_thread_local_value(uint32_t index, uintptr_t value)
+{
+    vTaskSetThreadLocalStoragePointer(NULL, index, (void *)value);
 }
 
 /* FreeRTOS specific mocks */
@@ -210,27 +208,30 @@ bool obcp_is_packet_available(const uint32_t channel)
 bool obcp_write(const char *text, size_t length)
 {
     safe_printf(text);
+    return true;
 }
 
 int main(void)
 {
+    initialise_monitor_handles();
+
+    xPrintMutex = xSemaphoreCreateMutex();
     xChannelQueues[CHANNEL_IN] = xQueueCreate(QUEUE_LENGTH, sizeof(packet_t));
     xChannelQueues[CHANNEL_OUT] = xQueueCreate(QUEUE_LENGTH, sizeof(packet_t));
 
+    obcp_engine_context_t context;
     // Use standard mocks for datapool - thread (un)safety should not be an issue
-    datapool_init_context();
+    context.obcp_read_int_parameter = mock_obcp_read_int_parameter;
+    context.obcp_write_int_parameter = mock_obcp_write_int_parameter;
     // Register FreeRTOS specific mocks, which are thread safe and time aware
-    obcp_engine_context.obcp_wait = obcp_wait;
-    obcp_engine_context.obcp_send_packet = obcp_send_packet;
-    obcp_engine_context.obcp_receive_packet = obcp_receive_packet;
-    obcp_engine_context.obcp_is_packet_available = obcp_is_packet_available;
-    obcp_engine_context.obcp_engine_get_thread_local_value = get_thread_local_value;
-    obcp_engine_context.obcp_write = obcp_write;
-
-    initialise_monitor_handles();
-    queues_clear();
-
-    xPrintMutex = xSemaphoreCreateMutex();
+    context.obcp_wait = obcp_wait;
+    context.obcp_send_packet = obcp_send_packet;
+    context.obcp_receive_packet = obcp_receive_packet;
+    context.obcp_is_packet_available = obcp_is_packet_available;
+    context.obcp_engine_get_thread_local_value = get_thread_local_value;
+    context.obcp_engine_set_thread_local_value = set_thread_local_value;
+    context.obcp_write = obcp_write;
+    obcpengine_init(&context);
 
     xTaskCreate(vInTask,
                 "IN",
@@ -265,25 +266,14 @@ int main(void)
 void vInTask(void *pvParameters)
 {
     (void)pvParameters;
-    mp_state_ctx_t mp_state_ctx;
     char mp_heap[2 * 1024];
 
     safe_printf("[IN] Task started\n");
 
-    vTaskDelay(pdMS_TO_TICKS(100));
-
-    /* Set thread-local MicroPython state for this task */
-    vTaskSetThreadLocalStoragePointer(NULL, obcp_thread_local_value_index_mp_state, &mp_state_ctx);
-
     char script_buf[512];
     snprintf(script_buf, sizeof(script_buf), mp_in_script, NUM_VALUES);
-
-    int stack_top;
-    mp_embed_init(&mp_heap[0], sizeof(mp_heap), &stack_top);
-    mp_embed_exec_str(script_buf);
-    mp_embed_deinit();
-
-    /* Read how many values the script says it sent */
+    obcpengine_execute_py(script_buf, &mp_heap[0], sizeof(mp_heap));
+    
     int32_t sent_count = 0;
     if (mock_obcp_read_int_parameter(100, &sent_count))
     {
@@ -298,19 +288,11 @@ void vInTask(void *pvParameters)
 void vMpyTask(void *pvParameters)
 {
     (void)pvParameters;
-    mp_state_ctx_t mp_state_ctx;
     char mp_heap[4 * 1024];
 
     safe_printf("[MPy] Task started\n");
 
-    vTaskDelay(pdMS_TO_TICKS(50));
-
-    vTaskSetThreadLocalStoragePointer(NULL, obcp_thread_local_value_index_mp_state, &mp_state_ctx);
-
-    int stack_top;
-    mp_embed_init(&mp_heap[0], sizeof(mp_heap), &stack_top);
-    mp_embed_exec_str(mp_script);
-    mp_embed_deinit();
+    obcpengine_execute_py(mp_script, &mp_heap[0], sizeof(mp_heap));
 
     safe_printf("[MPy] Task complete\n");
 
@@ -320,25 +302,20 @@ void vMpyTask(void *pvParameters)
 void vOutTask(void *pvParameters)
 {
     (void)pvParameters;
-    mp_state_ctx_t mp_state_ctx;
     char mp_heap[3 * 1024];
 
     safe_printf("[OUT] Task started\n");
 
-    vTaskDelay(pdMS_TO_TICKS(200));
-
-    /* Set thread-local MicroPython state for this task */
-    vTaskSetThreadLocalStoragePointer(NULL, obcp_thread_local_value_index_mp_state, &mp_state_ctx);
-
     char script_buf[512];
     snprintf(script_buf, sizeof(script_buf), mp_out_script, NUM_VALUES);
 
-    int stack_top;
-    mp_embed_init(&mp_heap[0], sizeof(mp_heap), &stack_top);
-    mp_embed_exec_str(script_buf);
-    mp_embed_deinit();
+    obcpengine_execute_py(script_buf, &mp_heap[0], sizeof(mp_heap));
 
-    /* Read how many values the script says it received */
+    int32_t sent_count = 0;
+    if (mock_obcp_read_int_parameter(100, &sent_count))
+    {
+        values_sent = sent_count;
+    }
     int32_t recv_count = 0;
     if (mock_obcp_read_int_parameter(101, &recv_count))
     {

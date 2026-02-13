@@ -30,6 +30,9 @@
 #include "py/runtime.h"
 #include "obcp_engine/obcpengine.h"
 
+// Not exposeed in OBCP Engine header
+extern obcp_engine_context_t obcp_engine_context;
+
 // beginstep(id): begin a control step with the given ID
 static mp_obj_t obcpcontrol_beginstep(mp_obj_t id_obj)
 {

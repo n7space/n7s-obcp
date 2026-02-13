@@ -2,6 +2,9 @@
 #include "obcp_engine/obcpengine.h"
 #include <string.h>
 
+// Not exposeed in OBCP Engine header
+extern obcp_engine_context_t obcp_engine_context;
+
 char output_buffer[MAX_OUTPUT_SIZE];
 size_t output_length = 0;
 bool write_should_fail = false;

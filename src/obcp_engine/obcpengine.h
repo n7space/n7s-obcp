@@ -2,7 +2,6 @@
 #define OBCP_ENGINE_H
 
 #include <stdint.h>
-#include <py/mpstate.h>
 #include "obcp_interface/obcpdatapool.h"
 #include "obcp_interface/obcpevents.h"
 #include "obcp_interface/obcpio.h"
@@ -10,14 +9,20 @@
 #include "obcp_interface/obcptime.h"
 #include "obcp_interface/obcppackets.h"
 
+/* IDs of thread-local data items */
 typedef enum {
-  obcp_thread_local_value_index_mp_state = 0  
+  obcp_thread_local_value_index_mp_state = 0
 } obcp_thread_local_value_index;
 
+/* Thread local data access via functions, to facilitate mocking and compatibility */
 typedef uintptr_t (*obcp_engine_get_thread_local_value_t)(uint32_t index);
+typedef void (*obcp_engine_set_thread_local_value_t)(uint32_t index, uintptr_t value);
 
+/* Global engine context */
 typedef struct {
+    /* thread-local data access */
     obcp_engine_get_thread_local_value_t obcp_engine_get_thread_local_value;
+    obcp_engine_set_thread_local_value_t obcp_engine_set_thread_local_value;
     /* datapool */
     obcp_read_int_parameter_t obcp_read_int_parameter;
     obcp_write_int_parameter_t obcp_write_int_parameter;
@@ -44,8 +49,8 @@ typedef struct {
     obcp_receive_packet_t obcp_receive_packet;
 } obcp_engine_context_t;
 
-extern obcp_engine_context_t obcp_engine_context;
-
-void* mp_state_ptr();
+bool obcpengine_init(obcp_engine_context_t* context);
+bool obcpengine_execute_py(const char* const script, char* const heap, const size_t heap_size);
+bool obcpengine_execute_mpy(const uint8_t* const script, const size_t script_length, char* const heap, const size_t heap_size);
 
 #endif

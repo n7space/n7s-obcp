@@ -30,6 +30,9 @@
 #include "py/runtime.h"
 #include "obcp_engine/obcpengine.h"
 
+// Not exposeed in OBCP Engine header
+extern obcp_engine_context_t obcp_engine_context;
+
 // sendevent(event_id): send an event with the given integer ID
 static mp_obj_t obcpevents_sendevent(mp_obj_t event_id_obj)
 {

@@ -2,6 +2,9 @@
 #include "obcp_engine/obcpengine.h"
 #include <string.h>
 
+// Not exposeed in OBCP Engine header
+extern obcp_engine_context_t obcp_engine_context;
+
 channel_queue_t channels[MAX_CHANNELS];
 
 bool mock_obcp_is_packet_available(const uint32_t channel)
