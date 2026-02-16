@@ -59,19 +59,15 @@
 #define DEBUG_OP_printf(...) (void)0
 #endif
 
-#ifdef MP_STATE_PTR
-mp_obj_module_t mp_module___main__ = {
-    .base = { &mp_type_module },
-    .globals = NULL,
-};
-#else
+#ifndef MP_STATE_PTR
 const mp_obj_module_t mp_module___main__ = {
     .base = { &mp_type_module },
     .globals = (mp_obj_dict_t *)&MP_STATE_VM(dict_main),
 };
-#endif
 
 MP_REGISTER_MODULE(MP_QSTR___main__, mp_module___main__);
+
+#endif
 
 #define TYPE_HAS_ITERNEXT(type) (type->flags & (MP_TYPE_FLAG_ITER_IS_ITERNEXT | MP_TYPE_FLAG_ITER_IS_CUSTOM | MP_TYPE_FLAG_ITER_IS_STREAM))
 
@@ -117,14 +113,13 @@ void mp_init(void) {
     // init global module dict
     mp_obj_dict_init(&MP_STATE_VM(mp_loaded_modules_dict), MICROPY_LOADED_MODULES_DICT_SIZE);
 
+    #ifdef MP_STATE_PTR
+    MP_STATE_VM(mp_module___main__).base.type = &mp_type_module;
+    MP_STATE_VM(mp_module___main__).globals = (mp_obj_dict_t *)&MP_STATE_VM(dict_main);
+    #endif
     // initialise the __main__ module
     mp_obj_dict_init(&MP_STATE_VM(dict_main), 1);
     mp_obj_dict_store(MP_OBJ_FROM_PTR(&MP_STATE_VM(dict_main)), MP_OBJ_NEW_QSTR(MP_QSTR___name__), MP_OBJ_NEW_QSTR(MP_QSTR___main__));
-
-    #ifdef MP_STATE_PTR
-    // Initialize mp_module___main__.globals at runtime when using MP_STATE_PTR
-    mp_module___main__.globals = (mp_obj_dict_t *)&MP_STATE_VM(dict_main);
-    #endif
 
     // locals = globals for outer module (see Objects/frameobject.c/PyFrame_New())
     mp_locals_set(&MP_STATE_VM(dict_main));

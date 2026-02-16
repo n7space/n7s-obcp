@@ -79,13 +79,12 @@ def generate_module_table_header(modules):
         if obj_module == "mp_module___main__":
             print(
                 (
-                    "#ifdef MP_STATE_PTR\n"
-                    "extern struct _mp_obj_module_t {obj_module};\n"
-                    "#else\n"
+                    "#ifndef MP_STATE_PTR\n"
                     "extern const struct _mp_obj_module_t {obj_module};\n"
-                    "#endif\n"
-                    "#undef {mod_def}\n"
                     "#define {mod_def} {{ MP_ROM_QSTR(MP_QSTR_{module_name}), MP_ROM_PTR(&{obj_module}) }},\n"
+                    "#else\n"
+                    "#define MODULE_DEF___MAIN__\n"
+                    "#endif\n"
                 ).format(
                     module_name=module_name,
                     obj_module=obj_module,

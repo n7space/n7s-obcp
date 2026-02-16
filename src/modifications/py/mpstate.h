@@ -187,6 +187,11 @@ typedef struct _mp_state_vm_t {
     // dictionary with loaded modules (may be exposed as sys.modules)
     mp_obj_dict_t mp_loaded_modules_dict;
 
+    // __main__ module for multithreaded access
+    #ifdef MP_STATE_PTR
+    mp_obj_module_t mp_module___main__;
+    #endif
+
     // dictionary for the __main__ module
     mp_obj_dict_t dict_main;
 
