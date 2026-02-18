@@ -288,7 +288,7 @@ void test_precompiledPackets()
     TEST_ASSERT_EQUAL('T', buffer[3]);
 }
 
-// Not exposeed in OBCP Engine header
+// Not exposed in OBCP Engine header
 extern obcp_engine_context_t obcp_engine_context;
 
 int main()

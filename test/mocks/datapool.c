@@ -2,7 +2,7 @@
 #include "obcp_engine/obcpengine.h"
 #include <string.h>
 
-// Not exposeed in OBCP Engine header
+// Not exposed in OBCP Engine header
 extern obcp_engine_context_t obcp_engine_context;
 
 datapool_entry_t datapool[MAX_DATAPOOL_ENTRIES];

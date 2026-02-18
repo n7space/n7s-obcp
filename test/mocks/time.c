@@ -2,7 +2,7 @@
 #include "obcp_engine/obcpengine.h"
 #include <string.h>
 
-// Not exposeed in OBCP Engine header
+// Not exposed in OBCP Engine header
 extern obcp_engine_context_t obcp_engine_context;
 
 mock_time_t mock_time = {0, 0};
