@@ -2,6 +2,8 @@
 #define OBCP_ENGINE_H
 
 #include <stdint.h>
+#include <stddef.h>
+
 #include "obcp_interface/obcpdatapool.h"
 #include "obcp_interface/obcpevents.h"
 #include "obcp_interface/obcpio.h"
@@ -11,7 +13,10 @@
 
 /* IDs of thread-local data items */
 typedef enum {
-  obcp_thread_local_value_index_mp_state = 0
+  obcp_thread_local_value_index_mp_state = 0,
+  obcp_thread_local_value_index_buffer = 1,
+  obcp_thread_local_value_index_buffer_length = 2,
+  obcp_thread_local_value_index_max
 } obcp_thread_local_value_index;
 
 /* Thread local data access via functions, to facilitate mocking and compatibility */
@@ -52,5 +57,6 @@ typedef struct {
 bool obcpengine_init(obcp_engine_context_t* context);
 bool obcpengine_execute_py(const char* const script, char* const heap, const size_t heap_size);
 bool obcpengine_execute_mpy(const uint8_t* const script, const size_t script_length, char* const heap, const size_t heap_size);
+bool obcpengine_provide_buffer(uint8_t* const buffer, const uint32_t length);
 
 #endif

@@ -9,7 +9,10 @@
 #include "test_script.h"
 #include "../mocks/channels.h"
 #include "../mocks/datapool.h"
+#include "obcpengine.h"
 #include <string.h>
+
+#define TEST_BUFFER_LENGTH (16)
 
 void setUp(void)
 {
@@ -285,9 +288,15 @@ void test_precompiledPackets()
     TEST_ASSERT_EQUAL('T', buffer[3]);
 }
 
+// Not exposeed in OBCP Engine header
+extern obcp_engine_context_t obcp_engine_context;
+
 int main()
 {
+    char buffer[TEST_BUFFER_LENGTH];
     channels_init_context();
+    obcp_engine_context.obcp_engine_set_thread_local_value(obcp_thread_local_value_index_buffer, (uintptr_t)buffer);
+    obcp_engine_context.obcp_engine_set_thread_local_value(obcp_thread_local_value_index_buffer_length, (uintptr_t)TEST_BUFFER_LENGTH);
     datapool_init_context();
 
     UNITY_BEGIN();

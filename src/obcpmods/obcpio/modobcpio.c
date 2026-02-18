@@ -38,14 +38,14 @@ static mp_obj_t obcpio_write(mp_obj_t text_obj)
 {
     if (obcp_engine_context.obcp_write == NULL)
     {
-        mp_raise_msg(&mp_type_RuntimeError, "obcp_write is not provided by the runtime");
+        mp_raise_msg(&mp_type_RuntimeError, MP_ERROR_TEXT("obcp_write is not provided by the runtime"));
     }
     size_t text_len;
     const char *text = mp_obj_str_get_data(text_obj, &text_len);
 
     if (!obcp_engine_context.obcp_write(text, text_len))
     {
-        mp_raise_msg(&mp_type_RuntimeError, "write failed");
+        mp_raise_msg(&mp_type_RuntimeError, MP_ERROR_TEXT("write failed"));
     }
 
     return mp_const_none;

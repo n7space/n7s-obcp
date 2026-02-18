@@ -38,7 +38,7 @@ static mp_obj_t obcpevents_sendevent(mp_obj_t event_id_obj)
 {
     if (obcp_engine_context.obcp_send_event == NULL)
     {
-        mp_raise_msg(&mp_type_RuntimeError, "obcp_send_event is not provided by the runtime");
+        mp_raise_msg(&mp_type_RuntimeError, MP_ERROR_TEXT("obcp_send_event is not provided by the runtime"));
     }
     mp_uint_t event_id = mp_obj_get_uint(event_id_obj);
 

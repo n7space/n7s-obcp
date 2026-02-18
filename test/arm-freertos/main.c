@@ -19,6 +19,7 @@
 #include "../mocks/channels.h"
 #include "obcpengine.h"
 
+#define TEST_BUFFER_LENGTH 16
 #define SYS_EXIT 0x18
 
 static void semihosting_exit(int status)
@@ -207,7 +208,7 @@ bool obcp_is_packet_available(const uint32_t channel)
 
 bool obcp_write(const char *text, size_t length)
 {
-    safe_printf(text);
+    safe_printf("%.*s", (int)length, text);
     return true;
 }
 
@@ -219,7 +220,7 @@ int main(void)
     xChannelQueues[CHANNEL_IN] = xQueueCreate(QUEUE_LENGTH, sizeof(packet_t));
     xChannelQueues[CHANNEL_OUT] = xQueueCreate(QUEUE_LENGTH, sizeof(packet_t));
 
-    obcp_engine_context_t context;
+    obcp_engine_context_t context = {};
     // Use standard mocks for datapool - thread (un)safety should not be an issue
     context.obcp_read_int_parameter = mock_obcp_read_int_parameter;
     context.obcp_write_int_parameter = mock_obcp_write_int_parameter;
@@ -269,6 +270,9 @@ void vInTask(void *pvParameters)
     char mp_heap[2 * 1024];
 
     safe_printf("[IN] Task started\n");
+    // This is needed only for threads that will use channel facilities
+    char buffer[TEST_BUFFER_LENGTH];
+    obcpengine_provide_buffer(buffer, TEST_BUFFER_LENGTH);
 
     char script_buf[512];
     snprintf(script_buf, sizeof(script_buf), mp_in_script, NUM_VALUES);
@@ -291,6 +295,9 @@ void vMpyTask(void *pvParameters)
     char mp_heap[4 * 1024];
 
     safe_printf("[MPy] Task started\n");
+    // This is needed only for threads that will use channel facilities
+    char buffer[TEST_BUFFER_LENGTH];
+    obcpengine_provide_buffer(buffer, TEST_BUFFER_LENGTH);
 
     obcpengine_execute_py(mp_script, &mp_heap[0], sizeof(mp_heap));
 
@@ -305,6 +312,9 @@ void vOutTask(void *pvParameters)
     char mp_heap[3 * 1024];
 
     safe_printf("[OUT] Task started\n");
+    // This is needed only for threads that will use channel facilities
+    char buffer[TEST_BUFFER_LENGTH];
+    obcpengine_provide_buffer(buffer, TEST_BUFFER_LENGTH);
 
     char script_buf[512];
     snprintf(script_buf, sizeof(script_buf), mp_out_script, NUM_VALUES);

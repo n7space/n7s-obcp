@@ -38,7 +38,7 @@ static mp_obj_t obcppackets_ispacketavailable(mp_obj_t channel_obj)
 {
     if (obcp_engine_context.obcp_is_packet_available == NULL)
     {
-        mp_raise_msg(&mp_type_RuntimeError, "obcp_is_packet_available is not provided by the runtime");
+        mp_raise_msg(&mp_type_RuntimeError, MP_ERROR_TEXT("obcp_is_packet_available is not provided by the runtime"));
     }
     mp_uint_t channel = mp_obj_get_uint(channel_obj);
     bool available = obcp_engine_context.obcp_is_packet_available(channel);
@@ -51,7 +51,7 @@ static mp_obj_t obcppackets_getchannelwithpacketavailable(void)
 {
     if (obcp_engine_context.obcp_get_channel_with_packet_available == NULL)
     {
-        mp_raise_msg(&mp_type_RuntimeError, "obcp_get_channel_with_packet_available is not provided by the runtime");
+        mp_raise_msg(&mp_type_RuntimeError, MP_ERROR_TEXT("obcp_get_channel_with_packet_available is not provided by the runtime"));
     }
     uint32_t channel = 0;
     if (!obcp_engine_context.obcp_get_channel_with_packet_available(&channel))
@@ -67,7 +67,7 @@ static mp_obj_t obcppackets_cansendpacket(mp_obj_t channel_obj)
 {
     if (obcp_engine_context.obcp_can_send_packet == NULL)
     {
-        mp_raise_msg(&mp_type_RuntimeError, "obcp_can_send_packet is not provided by the runtime");
+        mp_raise_msg(&mp_type_RuntimeError, MP_ERROR_TEXT("obcp_can_send_packet is not provided by the runtime"));
     }
     mp_uint_t channel = mp_obj_get_uint(channel_obj);
     bool can_send = obcp_engine_context.obcp_can_send_packet(channel);
@@ -80,7 +80,7 @@ static mp_obj_t obcppackets_sendpacket(mp_obj_t channel_obj, mp_obj_t data_obj)
 {
     if (obcp_engine_context.obcp_send_packet == NULL)
     {
-        mp_raise_msg(&mp_type_RuntimeError, "obcp_send_packet is not provided by the runtime");
+        mp_raise_msg(&mp_type_RuntimeError, MP_ERROR_TEXT("obcp_send_packet is not provided by the runtime"));
     }
     mp_uint_t channel = mp_obj_get_uint(channel_obj);
 
@@ -90,7 +90,7 @@ static mp_obj_t obcppackets_sendpacket(mp_obj_t channel_obj, mp_obj_t data_obj)
 
     if (!obcp_engine_context.obcp_send_packet(channel, bufinfo.len, (const char *)bufinfo.buf))
     {
-        mp_raise_msg(&mp_type_RuntimeError, "failed to send packet");
+        mp_raise_msg(&mp_type_RuntimeError, MP_ERROR_TEXT("failed to send packet"));
     }
 
     return mp_const_none;
@@ -102,13 +102,13 @@ static mp_obj_t obcppackets_receivepacket(mp_obj_t channel_obj, mp_obj_t timeout
 {
     if (obcp_engine_context.obcp_receive_packet == NULL)
     {
-        mp_raise_msg(&mp_type_RuntimeError, "obcp_receive_packet is not provided by the runtime");
+        mp_raise_msg(&mp_type_RuntimeError, MP_ERROR_TEXT("obcp_receive_packet is not provided by the runtime"));
     }
     mp_uint_t channel = mp_obj_get_uint(channel_obj);
     mp_uint_t timeout_ms = mp_obj_get_uint(timeout_obj);
 
-    char buffer[OBCP_PACKETS_MAX_PACKET_LENGTH];
-    uint32_t length = OBCP_PACKETS_MAX_PACKET_LENGTH;
+    char* buffer = (char*)(obcp_engine_context.obcp_engine_get_thread_local_value(obcp_thread_local_value_index_buffer));
+    uint32_t length = (uint32_t)(obcp_engine_context.obcp_engine_get_thread_local_value(obcp_thread_local_value_index_buffer_length));
 
     if (!obcp_engine_context.obcp_receive_packet(channel, &length, buffer, timeout_ms))
     {
