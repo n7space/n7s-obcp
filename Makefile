@@ -23,7 +23,7 @@ clone:
 	cp $(MODS_DIR)/py/runtime.c $(MPY_CLONE_DIR)/py/runtime.c
 	cp $(MODS_DIR)/py/builtin.h $(MPY_CLONE_DIR)/py/builtin.h
 	cp $(MODS_DIR)/py/makemoduledefs.py $(MPY_CLONE_DIR)/py/makemoduledefs.py
-	cp $(MODS_DIR)/py/objmodule.c $(MPY_CLONE_DIR)/py/objmodule.py
+	cp $(MODS_DIR)/py/objmodule.c $(MPY_CLONE_DIR)/py/objmodule.c
 
 embed: clone
 	@echo "Generating MicroPython embed port with custom modules..."
