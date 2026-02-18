@@ -24,7 +24,7 @@ Execute 'make embed' to generate the custom embed port.
 Execute 'make test' to execute automated tests.
 Execute 'make patches' to generate the diffs between the mainline Micropython and the patched code, for ease of review of the changes and possible backporting.
 
-# OBCP Engine Interface
+## OBCP Engine Interface
 
 The primary entry points are:
 
@@ -80,4 +80,72 @@ obcpengine_provide_buffer(shared_buf, sizeof(shared_buf));
 For full callback types and required behaviour see `src/obcp_engine/obcpengine.h`.
 
 OBCP_ENABLE_CONCURRENT_OBCPS define shall be provided is the engine is to be used in the concurrent mode.
+
+For authoritative example please refer to test/arm-freertos.
+
+## OBCP Interface
+
+The below modules and functions are available to Micropython OBCPs.
+If any is used, the relevant user-side handling function shall be provided as 
+a callback registered in context submited to 'obcpengine_init'. Please refer to
+'src/obcp_interface/*' for signatures, and 'test/mocks/*.c' for examples.
+
+obcpio
+- write(text): Write a text string to the runtime output. Raises
+	RuntimeError if the embedding runtime did not provide `obcp_write`
+	or if the write fails.
+
+obcpdatapool
+- readintparameter(id) -> int: Read an integer parameter identified by
+	`id`. Intended to be used also for enumerations.
+    Raises RuntimeError if datapool callbacks are not provided or
+	the access fails.
+- writeintparameter(id, value): Write an integer parameter.
+- readfloatparameter(id) -> float: Read a floating-point parameter.
+- writefloatparameter(id, value): Write a floating-point parameter.
+- readboolparameter(id) -> bool: Read a boolean parameter.
+- writeboolparameter(id, value): Write a boolean parameter.
+
+obcpevents
+- sendevent(event_id): Emit an event with the given integer ID.
+
+obcpcontrol
+- beginstep(id): Begin a control step with the given ID. Returns
+	normally or raises RuntimeError on failure.
+- endstep(id, success): End a control step and indicate `success` as a
+	boolean.
+
+obcptime
+- wait(milliseconds): Block (via the embedding runtime) for the
+	specified number of milliseconds.
+- waituntil(seconds, milliseconds): Block until an absolute time given
+	by `seconds` and `milliseconds`.
+- gettime() -> (seconds, milliseconds): Return current on-board time as
+	a two-element tuple of unsigned integers.
+
+obcppackets
+- ispacketavailable(channel) -> bool: Check if a packet is available on
+	the given `channel`.
+- getchannelwithpacketavailable() -> int|None: Return the first channel
+	with an available packet, or `None` if none is available.
+- cansendpacket(channel) -> bool: Check whether a packet can be sent on
+	the given `channel`.
+- sendpacket(channel, data): Send a packet on `channel`. `data` is a
+	bytes-like object; raises RuntimeError if sending fails or callback
+	is not provided.
+- receivepacket(channel, timeout_ms) -> bytes|None: Receive a packet
+	into the engine-provided buffer and return it as `bytes`, or `None`
+	if no packet was received before `timeout_ms` elapsed. A buffer must
+	be provided to the engine using `obcpengine_provide_buffer` prior to
+	calling this function when using packet I/O.
+
+Notes
+- All functions raise `RuntimeError` inside MicroPython if the
+	corresponding runtime callback was not supplied via the
+	`obcp_engine_context_t` or if the runtime reports failure.
+- See `src/obcpmods/*/mod*.c` for implementation details and
+	`src/obcp_engine/obcpengine.h` for the engine context and callback
+	signatures.
+
+
 
