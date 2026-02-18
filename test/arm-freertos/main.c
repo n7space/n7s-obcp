@@ -271,7 +271,7 @@ void vInTask(void *pvParameters)
 
     safe_printf("[IN] Task started\n");
     // This is needed only for threads that will use channel facilities
-    char buffer[TEST_BUFFER_LENGTH];
+    uint8_t buffer[TEST_BUFFER_LENGTH];
     obcpengine_provide_buffer(buffer, TEST_BUFFER_LENGTH);
 
     char script_buf[512];
@@ -296,7 +296,7 @@ void vMpyTask(void *pvParameters)
 
     safe_printf("[MPy] Task started\n");
     // This is needed only for threads that will use channel facilities
-    char buffer[TEST_BUFFER_LENGTH];
+    uint8_t buffer[TEST_BUFFER_LENGTH];
     obcpengine_provide_buffer(buffer, TEST_BUFFER_LENGTH);
 
     obcpengine_execute_py(mp_script, &mp_heap[0], sizeof(mp_heap));
@@ -313,7 +313,7 @@ void vOutTask(void *pvParameters)
 
     safe_printf("[OUT] Task started\n");
     // This is needed only for threads that will use channel facilities
-    char buffer[TEST_BUFFER_LENGTH];
+    uint8_t buffer[TEST_BUFFER_LENGTH];
     obcpengine_provide_buffer(buffer, TEST_BUFFER_LENGTH);
 
     char script_buf[512];
