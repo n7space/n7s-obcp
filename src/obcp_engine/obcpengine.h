@@ -59,4 +59,62 @@ bool obcpengine_execute_py(const char* const script, char* const heap, const siz
 bool obcpengine_execute_mpy(const uint8_t* const script, const size_t script_length, char* const heap, const size_t heap_size);
 bool obcpengine_provide_buffer(uint8_t* const buffer, const uint32_t length);
 
+/**
+ * @brief Initialize the OBCP engine.
+ *
+ * Sets up internal engine state and installs the provided callback
+ * implementations from the supplied @p context. The context must remain
+ * valid for the lifetime of the engine.
+ *
+ * @param context Pointer to an initialized #obcp_engine_context_t providing
+ *                function callbacks used by the engine. Must not be NULL.
+ * @return true on successful initialization, false on failure.
+ */
+bool obcpengine_init(obcp_engine_context_t* context);
+
+/**
+ * @brief Execute a Python source script.
+ *
+ * Executes a null-terminated Python source string in the embedded
+ * MicroPython runtime backed by the provided heap memory.
+ *
+ * @param script Null-terminated string containing Python source code to run.
+ * @param heap Pointer to a memory area to be used as the MicroPython heap.
+ * @param heap_size Size, in bytes, of the heap buffer pointed to by @p heap.
+ * @return true if the script executed successfully, false on error.
+ */
+bool obcpengine_execute_py(const char* const script, char* const heap, const size_t heap_size);
+
+/**
+ * @brief Execute a precompiled MicroPython (.mpy) script.
+ *
+ * Runs the provided compiled bytecode buffer inside the embedded
+ * MicroPython runtime using the supplied heap.
+ *
+ * @param script Pointer to the .mpy bytecode buffer.
+ * @param script_length Length, in bytes, of the @p script buffer.
+ * @param heap Pointer to a memory area to be used as the MicroPython heap.
+ * @param heap_size Size, in bytes, of the heap buffer pointed to by @p heap.
+ * @return true if the bytecode executed successfully, false on error.
+ */
+bool obcpengine_execute_mpy(const uint8_t* const script, const size_t script_length, char* const heap, const size_t heap_size);
+
+/**
+ * @brief Provide a buffer for engine use.
+ *
+ * Supplies the engine with a buffer and its length. 
+ * Buffer is used for packet related operations, and therefore:
+ * - must be set if obcppackets module is used
+ * - must be large enough to fit the largest possible packet
+ * For non-concurrent engine, only one buffer is needed.
+ * For concurrent engine, the buffer address is stored in thread-local
+ * storage, and therefore a separate buffer must be supplied for each task
+ * that executes micropython code.
+ * 
+ * @param buffer Pointer to the buffer being provided to the engine.
+ * @param length Length, in bytes, of the provided buffer.
+ * @return true if the buffer was accepted, false otherwise.
+ */
+bool obcpengine_provide_buffer(uint8_t* const buffer, const uint32_t length);
+
 #endif
