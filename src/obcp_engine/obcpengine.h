@@ -54,11 +54,6 @@ typedef struct {
     obcp_receive_packet_t obcp_receive_packet;
 } obcp_engine_context_t;
 
-bool obcpengine_init(obcp_engine_context_t* context);
-bool obcpengine_execute_py(const char* const script, char* const heap, const size_t heap_size);
-bool obcpengine_execute_mpy(const uint8_t* const script, const size_t script_length, char* const heap, const size_t heap_size);
-bool obcpengine_provide_buffer(uint8_t* const buffer, const uint32_t length);
-
 /**
  * @brief Initialize the OBCP engine.
  *

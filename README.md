@@ -3,16 +3,13 @@ OBCP engine based on Micropython, developed as a part of "Model-Based Execution 
 
 The On-Board Control Procedure Engine is based on Micropython (https://micropython.org/), and derived from the "embed" port to maximize compatibility with target platforms, such as x86-64 (for testing/demonstration) and ARM Cortex-M7 (e.g., Microchip SAMV71/SAMRH71). It is intended to be integrated within larger C-based Application Software. Interface requirements, for emitting events, as well as interacting with DataPool, Requests and Reports are driven by MBEP-N7S-EP-SRS document, while its high-level design is described in MBEP-N7S-EP-SDD.
 
-The engine exposes a simple C interface (see `src/obcp_engine/obcpengine.h`) used to integrate the
-runtime with host application code (datapool, events, IO, time and packet functions are provided by the embedding application via the engine context).
+The engine exposes a simple C interface (see `src/obcp_engine/obcpengine.h`) used to integrate the runtime with host application code (datapool, events, IO, time and packet functions are provided by the embedding application via the engine context).
 
 The engine can work in a concurrent, and non-concurrent mode:
 - in the non-concurrent mode, only a single OBCP can be executed at a time,
 - in the concurrent mode, multiple OBCPs can be executed in parallel, each within its own task. 
 
-The concurrent mode modifies the Micropython internals by replacing mp_state_ctx global variable with a thread-local instance. This approach is ported from ESA's Micropython evolution for Leon processors,
-executed within the scope of ESA Contract No. 4000137198/22/NL/MGu/kk. A custom, non-OS dependent implementation of mp_state_ptr is provided instead of the one used in the original ESA contract.
-Thread-local handling is done by user-provided functions to maximize compatibility with various environments.
+The concurrent mode modifies the Micropython internals by replacing mp_state_ctx global variable with a thread-local instance. This approach is ported from ESA's Micropython evolution for Leon processors, executed within the scope of ESA Contract No. 4000137198/22/NL/MGu/kk. A custom, non-OS dependent implementation of mp_state_ptr is provided instead of the one used in the original ESA contract. Thread-local handling is done by user-provided functions to maximize compatibility with various environments.
 
 The changes are provided as stand-alone files that are patched into the mainline repository during the build process. This approach was taken to avoid forking the Micropython repository, and facilitating backporting into new Micropython versions (via generating patches and reapplying them to a new version). Fork is avoided to reduce future maintenance effort. Submission of the patches to the main repository is deemed infeasible, as:
 - by replacing a single global variable with thread-local values accessed via function calls, performance may be impacted, which is undesired for many Micropython uses.
@@ -21,7 +18,9 @@ The changes are provided as stand-alone files that are patched into the mainline
 # Usage
 
 Execute 'make embed' to generate the custom embed port.
+
 Execute 'make test' to execute automated tests.
+
 Execute 'make patches' to generate the diffs between the mainline Micropython and the patched code, for ease of review of the changes and possible backporting.
 
 ## OBCP Engine Interface
@@ -85,10 +84,7 @@ For authoritative example please refer to test/arm-freertos.
 
 ## OBCP Interface
 
-The below modules and functions are available to Micropython OBCPs.
-If any is used, the relevant user-side handling function shall be provided as 
-a callback registered in context submited to 'obcpengine_init'. Please refer to
-'src/obcp_interface/*' for signatures, and 'test/mocks/*.c' for examples.
+The below modules and functions are available to Micropython OBCPs. If any is used, the relevant user-side handling function shall be provided as  a callback registered in context submited to 'obcpengine_init'. Please refer to 'src/obcp_interface/*' for signatures, and 'test/mocks/*.c' for examples.
 
 obcpio
 - write(text): Write a text string to the runtime output. Raises
