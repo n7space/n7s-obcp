@@ -3,6 +3,7 @@ src/build-embed
 src/micropython_embed
 src/micropython_clone
 src/patches
+src/flat
 
 # Prerequisites
 *.d

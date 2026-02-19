@@ -23,6 +23,7 @@ ENGINE_DIR = $(SRC_DIR)/obcp_engine
 MOD_DIR = $(SRC_DIR)/obcpmods
 MOCKS_DIR = ../mocks
 UNITY_DIR = ../unity
+FLAT_DIR = $(SRC_DIR)/flat
 
 # Default output program name
 PROG ?= app.out
