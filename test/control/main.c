@@ -6,7 +6,6 @@
 
 #include "unity.h"
 #include "port/micropython_embed.h"
-#include "obcp_interface/obcpcontrol.h"
 #include "test_script.h"
 #include "../mocks/control.h"
 #include "../mocks/datapool.h"
@@ -110,7 +109,7 @@ void test_exceptionIsRaised()
 
     // Verify exception was caught by checking datapool parameter
     int32_t result;
-    TEST_ASSERT_TRUE(obcp_read_int_parameter(1, &result));
+    TEST_ASSERT_TRUE(mock_obcp_read_int_parameter(1, &result));
     TEST_ASSERT_EQUAL(12345, result);
 
     // Verify no step was recorded due to endstep failure
@@ -119,6 +118,9 @@ void test_exceptionIsRaised()
 
 int main()
 {
+    control_init_context();
+    datapool_init_context();
+
     UNITY_BEGIN();
 
     RUN_TEST(test_singleStepIsRecorded);

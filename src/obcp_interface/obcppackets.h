@@ -5,8 +5,6 @@
 #include <stddef.h>
 #include <stdbool.h>
 
-#define OBCP_PACKETS_MAX_PACKET_LENGTH (1024)
-
 /**
  * @brief Check whether a complete packet is available on a channel.
  *
@@ -16,7 +14,7 @@
  * @return true if a complete packet is available for the given channel;
  *         false otherwise.
  */
-bool obcp_is_packet_available(const uint32_t channel);
+typedef bool (*obcp_is_packet_available_t)(const uint32_t channel);
 
 /**
  * @brief  Check for any channel that currently has a packet available.
@@ -27,7 +25,7 @@ bool obcp_is_packet_available(const uint32_t channel);
  * @return true if a channel with an available packet was found;
  *         false if no packets are available.
  */
-bool obcp_get_channel_with_packet_available(uint32_t *channel);
+typedef bool (*obcp_get_channel_with_packet_available_t)(uint32_t *channel);
 
 /**
  * @brief Determine whether a packet can be sent on the given channel.
@@ -38,7 +36,7 @@ bool obcp_get_channel_with_packet_available(uint32_t *channel);
  *
  * @see obcp_send_packet
  */
-bool obcp_can_send_packet(const uint32_t channel);
+typedef bool (*obcp_can_send_packet_t)(const uint32_t channel);
 
 /**
  * @brief Send a packet over the channel.
@@ -50,7 +48,7 @@ bool obcp_can_send_packet(const uint32_t channel);
  *
  * @return true if the packet was successfully queued or transmitted; false on failure.
  */
-bool obcp_send_packet(const uint32_t channel, const uint32_t length, const char *const data);
+typedef bool (*obcp_send_packet_t)(const uint32_t channel, const uint32_t length, const char *const data);
 
 /**
  * @brief Receive a single packet from the specified channel.
@@ -66,6 +64,6 @@ bool obcp_send_packet(const uint32_t channel, const uint32_t length, const char 
  * @return true if a packet was successfully received and written to 'data'; false if the
  *         operation timed out or an error occurred.
  */
-bool obcp_receive_packet(const uint32_t channel, uint32_t *length, char *data, uint32_t timeout_milliseconds);
+typedef bool (*obcp_receive_packet_t)(const uint32_t channel, uint32_t *length, char *data, uint32_t timeout_milliseconds);
 
 #endif

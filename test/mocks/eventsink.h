@@ -7,7 +7,8 @@
 extern uint32_t events_count;
 extern uint32_t events[MAX_EVENTS];
 
-void obcp_send_event(const uint32_t event_id);
+void mock_obcp_send_event(const uint32_t event_id);
 void events_clear();
+void eventsink_init_context();
 
 #endif

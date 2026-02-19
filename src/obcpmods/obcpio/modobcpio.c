@@ -28,17 +28,24 @@
 
 #include "py/obj.h"
 #include "py/runtime.h"
-#include "obcp_interface/obcpio.h"
+#include "obcp_engine/obcpengine.h"
+
+// Not exposed in OBCP Engine header
+extern obcp_engine_context_t obcp_engine_context;
 
 // write(text): write a text string to the output
 static mp_obj_t obcpio_write(mp_obj_t text_obj)
 {
+    if (obcp_engine_context.obcp_write == NULL)
+    {
+        mp_raise_msg(&mp_type_RuntimeError, MP_ERROR_TEXT("obcp_write is not provided by the runtime"));
+    }
     size_t text_len;
     const char *text = mp_obj_str_get_data(text_obj, &text_len);
 
-    if (!obcp_write(text, text_len))
+    if (!obcp_engine_context.obcp_write(text, text_len))
     {
-        mp_raise_msg(&mp_type_RuntimeError, "write failed");
+        mp_raise_msg(&mp_type_RuntimeError, MP_ERROR_TEXT("write failed"));
     }
 
     return mp_const_none;

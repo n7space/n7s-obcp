@@ -33,12 +33,15 @@ CFLAGS += -I$(FREERTOS_DIR)/include
 CFLAGS += -I$(FREERTOS_DIR)/portable/GCC/ARM_CM3
 CFLAGS += -I$(UNITY_DIR)
 CFLAGS += -I$(SRC_DIR)
+CFLAGS += -I$(ENGINE_DIR)
 CFLAGS += -I$(EMBED_DIR)
 CFLAGS += -I$(EMBED_DIR)/port
+CFLAGS += -DOBCP_ENABLE_CONCURRENT_OBCPS
 CFLAGS += -Wall -Og -mcpu=cortex-m3 -mthumb -fdata-sections -ffunction-sections
 
 # ARM-specific sources
 SRC = main.c
+SRC += $(wildcard $(ENGINE_DIR)/*.c)
 SRC += $(wildcard $(EMBED_DIR)/*/*.c)
 SRC += $(wildcard $(EMBED_DIR)/*/*/*.c)
 SRC += $(wildcard $(MOD_DIR)/*/*.c)

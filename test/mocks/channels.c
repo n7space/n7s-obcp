@@ -1,9 +1,13 @@
 #include "channels.h"
+#include "obcp_engine/obcpengine.h"
 #include <string.h>
+
+// Not exposed in OBCP Engine header
+extern obcp_engine_context_t obcp_engine_context;
 
 channel_queue_t channels[MAX_CHANNELS];
 
-bool obcp_is_packet_available(const uint32_t channel)
+bool mock_obcp_is_packet_available(const uint32_t channel)
 {
     if (channel >= MAX_CHANNELS)
     {
@@ -12,7 +16,7 @@ bool obcp_is_packet_available(const uint32_t channel)
     return channels[channel].count > 0;
 }
 
-bool obcp_get_channel_with_packet_available(uint32_t *channel)
+bool mock_obcp_get_channel_with_packet_available(uint32_t *channel)
 {
     if (channel == NULL)
     {
@@ -31,7 +35,7 @@ bool obcp_get_channel_with_packet_available(uint32_t *channel)
     return false;
 }
 
-bool obcp_can_send_packet(const uint32_t channel)
+bool mock_obcp_can_send_packet(const uint32_t channel)
 {
     if (channel >= MAX_CHANNELS)
     {
@@ -40,7 +44,7 @@ bool obcp_can_send_packet(const uint32_t channel)
     return channels[channel].count < MAX_PACKETS;
 }
 
-bool obcp_send_packet(const uint32_t channel, const uint32_t length, const char *const data)
+bool mock_obcp_send_packet(const uint32_t channel, const uint32_t length, const char *const data)
 {
     if (channel >= MAX_CHANNELS || data == NULL)
     {
@@ -52,7 +56,7 @@ bool obcp_send_packet(const uint32_t channel, const uint32_t length, const char 
         return false;
     }
 
-    if (!obcp_can_send_packet(channel))
+    if (!mock_obcp_can_send_packet(channel))
     {
         return false;
     }
@@ -69,7 +73,7 @@ bool obcp_send_packet(const uint32_t channel, const uint32_t length, const char 
     return true;
 }
 
-bool obcp_receive_packet(const uint32_t channel, uint32_t *length, char *data, uint32_t timeout_milliseconds)
+bool mock_obcp_receive_packet(const uint32_t channel, uint32_t *length, char *data, uint32_t timeout_milliseconds)
 {
     // Note: timeout is ignored in this mock implementation
     (void)timeout_milliseconds;
@@ -79,7 +83,7 @@ bool obcp_receive_packet(const uint32_t channel, uint32_t *length, char *data, u
         return false;
     }
 
-    if (!obcp_is_packet_available(channel))
+    if (!mock_obcp_is_packet_available(channel))
     {
         return false;
     }
@@ -102,4 +106,13 @@ bool obcp_receive_packet(const uint32_t channel, uint32_t *length, char *data, u
 void queues_clear()
 {
     memset(channels, 0, sizeof(channels));
+}
+
+void channels_init_context()
+{
+    obcp_engine_context.obcp_is_packet_available = mock_obcp_is_packet_available;
+    obcp_engine_context.obcp_get_channel_with_packet_available = mock_obcp_get_channel_with_packet_available;
+    obcp_engine_context.obcp_can_send_packet = mock_obcp_can_send_packet;
+    obcp_engine_context.obcp_send_packet = mock_obcp_send_packet;
+    obcp_engine_context.obcp_receive_packet = mock_obcp_receive_packet;
 }

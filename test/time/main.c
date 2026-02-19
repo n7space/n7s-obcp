@@ -6,7 +6,6 @@
 
 #include "unity.h"
 #include "port/micropython_embed.h"
-#include "obcp_interface/obcptime.h"
 #include "test_script.h"
 #include "../mocks/time.h"
 #include "../mocks/datapool.h"
@@ -41,7 +40,7 @@ void test_wait()
 
     // Verify that time has advanced by 250ms
     uint32_t seconds, milliseconds;
-    TEST_ASSERT_TRUE(obcp_gettime(&seconds, &milliseconds));
+    TEST_ASSERT_TRUE(mock_obcp_gettime(&seconds, &milliseconds));
     TEST_ASSERT_EQUAL(100, seconds);
     TEST_ASSERT_EQUAL(750, milliseconds);
 }
@@ -62,7 +61,7 @@ void test_wait_with_overflow()
 
     // Verify that time has advanced by 300ms, with proper overflow handling
     uint32_t seconds, milliseconds;
-    TEST_ASSERT_TRUE(obcp_gettime(&seconds, &milliseconds));
+    TEST_ASSERT_TRUE(mock_obcp_gettime(&seconds, &milliseconds));
     TEST_ASSERT_EQUAL(51, seconds);  // 50 + 1 (from overflow)
     TEST_ASSERT_EQUAL(200, milliseconds);  // (900 + 300) % 1000 = 200
 }
@@ -83,7 +82,7 @@ void test_waituntil()
 
     // Verify that time is now at the target absolute time
     uint32_t seconds, milliseconds;
-    TEST_ASSERT_TRUE(obcp_gettime(&seconds, &milliseconds));
+    TEST_ASSERT_TRUE(mock_obcp_gettime(&seconds, &milliseconds));
     TEST_ASSERT_EQUAL(205, seconds);
     TEST_ASSERT_EQUAL(500, milliseconds);
 }
@@ -112,7 +111,7 @@ void test_waituntil_fails_on_past_time()
 
     // Verify that exception was caught and time was set to 400:0
     uint32_t seconds, milliseconds;
-    TEST_ASSERT_TRUE(obcp_gettime(&seconds, &milliseconds));
+    TEST_ASSERT_TRUE(mock_obcp_gettime(&seconds, &milliseconds));
     TEST_ASSERT_EQUAL(400, seconds);
     TEST_ASSERT_EQUAL(0, milliseconds);
 }
@@ -136,8 +135,8 @@ void test_gettime()
 
     // C code verifies the returned time values via datapool
     int32_t seconds, milliseconds;
-    TEST_ASSERT_TRUE(obcp_read_int_parameter(1, &seconds));
-    TEST_ASSERT_TRUE(obcp_read_int_parameter(2, &milliseconds));
+    TEST_ASSERT_TRUE(mock_obcp_read_int_parameter(1, &seconds));
+    TEST_ASSERT_TRUE(mock_obcp_read_int_parameter(2, &milliseconds));
     TEST_ASSERT_EQUAL(1000, seconds);
     TEST_ASSERT_EQUAL(250, milliseconds);
 }
@@ -158,7 +157,7 @@ void test_wait_with_large_value()
 
     // Verify proper handling of large millisecond values
     uint32_t seconds, milliseconds;
-    TEST_ASSERT_TRUE(obcp_gettime(&seconds, &milliseconds));
+    TEST_ASSERT_TRUE(mock_obcp_gettime(&seconds, &milliseconds));
     TEST_ASSERT_EQUAL(15, seconds);  // 10 + 5
     TEST_ASSERT_EQUAL(550, milliseconds);  // 50 + 500
 }
@@ -178,13 +177,16 @@ void test_precompiledTime()
     // Verify time progression from precompiled script
     // Script does: gettime, wait(500), waituntil(initial_s+2, initial_ms+100)
     uint32_t seconds, milliseconds;
-    TEST_ASSERT_TRUE(obcp_gettime(&seconds, &milliseconds));
+    TEST_ASSERT_TRUE(mock_obcp_gettime(&seconds, &milliseconds));
     TEST_ASSERT_EQUAL(initial_seconds + 2, seconds);
     TEST_ASSERT_EQUAL(initial_milliseconds + 100, milliseconds);
 }
 
 int main()
 {
+    time_init_context();
+    datapool_init_context();
+
     UNITY_BEGIN();
 
     RUN_TEST(test_wait);

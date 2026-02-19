@@ -27,7 +27,7 @@
  *
  * @return bool True if successful, false otherwise.
  */
-bool obcp_beginstep(const uint32_t id);
+typedef bool (*obcp_beginstep_t)(const uint32_t id);
 
 /**
  * @brief Report a completion of a step with the given ID (and block or abort if necessary).
@@ -37,6 +37,6 @@ bool obcp_beginstep(const uint32_t id);
  *
  * @return bool True if successful, false if id doesn't match the current step.
  */
-bool obcp_endstep(const uint32_t id, const bool success);
+typedef bool (*obcp_endstep_t)(const uint32_t id, const bool success);
 
 #endif

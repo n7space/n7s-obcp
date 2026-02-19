@@ -25,12 +25,13 @@ typedef struct
 
 extern channel_queue_t channels[MAX_CHANNELS];
 
-bool obcp_is_packet_available(const uint32_t channel);
-bool obcp_get_channel_with_packet_available(uint32_t *channel);
-bool obcp_can_send_packet(const uint32_t channel);
-bool obcp_send_packet(const uint32_t channel, const uint32_t length, const char *const data);
-bool obcp_receive_packet(const uint32_t channel, uint32_t *length, char *data, uint32_t timeout_milliseconds);
+bool mock_obcp_is_packet_available(const uint32_t channel);
+bool mock_obcp_get_channel_with_packet_available(uint32_t *channel);
+bool mock_obcp_can_send_packet(const uint32_t channel);
+bool mock_obcp_send_packet(const uint32_t channel, const uint32_t length, const char *const data);
+bool mock_obcp_receive_packet(const uint32_t channel, uint32_t *length, char *data, uint32_t timeout_milliseconds);
 
 void queues_clear();
+void channels_init_context();
 
 #endif

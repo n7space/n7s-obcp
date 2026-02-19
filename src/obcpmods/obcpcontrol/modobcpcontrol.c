@@ -28,16 +28,23 @@
 
 #include "py/obj.h"
 #include "py/runtime.h"
-#include "obcp_interface/obcpcontrol.h"
+#include "obcp_engine/obcpengine.h"
+
+// Not exposed in OBCP Engine header
+extern obcp_engine_context_t obcp_engine_context;
 
 // beginstep(id): begin a control step with the given ID
 static mp_obj_t obcpcontrol_beginstep(mp_obj_t id_obj)
 {
+    if (obcp_engine_context.obcp_beginstep == NULL)
+    {
+        mp_raise_msg(&mp_type_RuntimeError, MP_ERROR_TEXT("obcp_beginstep is not provided by the runtime"));
+    }
     mp_uint_t id = mp_obj_get_uint(id_obj);
 
-    if (!obcp_beginstep(id))
+    if (!obcp_engine_context.obcp_beginstep(id))
     {
-        mp_raise_msg(&mp_type_RuntimeError, "beginstep failed");
+        mp_raise_msg(&mp_type_RuntimeError, MP_ERROR_TEXT("obcp_beginstep failed"));
     }
 
     return mp_const_none;
@@ -47,12 +54,16 @@ static MP_DEFINE_CONST_FUN_OBJ_1(obcpcontrol_beginstep_obj, obcpcontrol_beginste
 // endstep(id, success): end a control step with the given ID and success status
 static mp_obj_t obcpcontrol_endstep(mp_obj_t id_obj, mp_obj_t success_obj)
 {
+    if (obcp_engine_context.obcp_endstep == NULL)
+    {
+        mp_raise_msg(&mp_type_RuntimeError, MP_ERROR_TEXT("obcp_endstep is not provided by the runtime"));
+    }
     mp_uint_t id = mp_obj_get_uint(id_obj);
     bool success = mp_obj_is_true(success_obj);
 
-    if (!obcp_endstep(id, success))
+    if (!obcp_engine_context.obcp_endstep(id, success))
     {
-        mp_raise_msg(&mp_type_RuntimeError, "endstep failed");
+        mp_raise_msg(&mp_type_RuntimeError, MP_ERROR_TEXT("obcp_endstep failed"));
     }
 
     return mp_const_none;

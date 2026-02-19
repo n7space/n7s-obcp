@@ -12,6 +12,6 @@
  *
  * @return bool True if successful, false otherwise.
  */
-bool obcp_write(const char *text, size_t length);
+typedef bool (*obcp_write_t)(const char *text, size_t length);
 
 #endif

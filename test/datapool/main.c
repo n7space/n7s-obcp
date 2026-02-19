@@ -6,7 +6,6 @@
 
 #include "unity.h"
 #include "port/micropython_embed.h"
-#include "obcp_interface/obcpdatapool.h"
 #include "test_script.h"
 #include "../mocks/datapool.h"
 
@@ -33,7 +32,7 @@ void test_intparameter()
         "obcpdatapool.writeintparameter(1, result)\n";
 
     // C sets initial value
-    obcp_write_int_parameter(1, 42);
+    mock_obcp_write_int_parameter(1, 42);
 
     int stack_top;
     mp_embed_init(&heap[0], sizeof(heap), &stack_top);
@@ -42,7 +41,7 @@ void test_intparameter()
 
     // C verifies the result (42 + 10 = 52)
     int32_t result;
-    TEST_ASSERT_TRUE(obcp_read_int_parameter(1, &result));
+    TEST_ASSERT_TRUE(mock_obcp_read_int_parameter(1, &result));
     TEST_ASSERT_EQUAL(52, result);
 }
 
@@ -55,7 +54,7 @@ void test_floatparameter()
         "obcpdatapool.writefloatparameter(4, result)\n";
 
     // C sets initial value
-    obcp_write_float_parameter(4, 1.718f);
+    mock_obcp_write_float_parameter(4, 1.718f);
 
     int stack_top;
     mp_embed_init(&heap[0], sizeof(heap), &stack_top);
@@ -64,7 +63,7 @@ void test_floatparameter()
 
     // C verifies the result (1.718 + 1.0 = 2.718)
     float result;
-    TEST_ASSERT_TRUE(obcp_read_float_parameter(4, &result));
+    TEST_ASSERT_TRUE(mock_obcp_read_float_parameter(4, &result));
     TEST_ASSERT_FLOAT_WITHIN(0.01f, 2.718f, result);
 }
 
@@ -77,7 +76,7 @@ void test_boolparameter()
         "obcpdatapool.writeboolparameter(6, result)\n";
 
     // C sets initial value
-    obcp_write_bool_parameter(6, false);
+    mock_obcp_write_bool_parameter(6, false);
 
     int stack_top;
     mp_embed_init(&heap[0], sizeof(heap), &stack_top);
@@ -86,7 +85,7 @@ void test_boolparameter()
 
     // C verifies the result (NOT false = true)
     bool result;
-    TEST_ASSERT_TRUE(obcp_read_bool_parameter(6, &result));
+    TEST_ASSERT_TRUE(mock_obcp_read_bool_parameter(6, &result));
     TEST_ASSERT_TRUE(result);
 }
 
@@ -117,7 +116,7 @@ void test_enumValues()
         "obcpdatapool.writeintparameter(10, new_mode)\n";
 
     // C sets initial value
-    obcp_write_int_parameter(10, (int)MODE_IDLE);
+    mock_obcp_write_int_parameter(10, (int)MODE_IDLE);
 
     int stack_top;
     mp_embed_init(&heap[0], sizeof(heap), &stack_top);
@@ -126,7 +125,7 @@ void test_enumValues()
 
     // C verifies the result: should be MODE_ACTIVE (1)
     int32_t mode;
-    TEST_ASSERT_TRUE(obcp_read_int_parameter(10, &mode));
+    TEST_ASSERT_TRUE(mock_obcp_read_int_parameter(10, &mode));
     TEST_ASSERT_EQUAL(MODE_ACTIVE, (Test_Modes_Enum)mode);
 }
 
@@ -148,9 +147,9 @@ void test_mockDatapool()
         "obcpdatapool.writeintparameter(25, new_count)\n";
 
     // Initialize datapool with initial values
-    obcp_write_float_parameter(20, 20.0f);  // temp
-    obcp_write_float_parameter(21, 100.0f); // pressure
-    obcp_write_int_parameter(22, 5);        // count
+    mock_obcp_write_float_parameter(20, 20.0f);  // temp
+    mock_obcp_write_float_parameter(21, 100.0f); // pressure
+    mock_obcp_write_int_parameter(22, 5);        // count
 
     int stack_top;
     mp_embed_init(&heap[0], sizeof(heap), &stack_top);
@@ -160,11 +159,11 @@ void test_mockDatapool()
     // Verify computed values
     float avg_temp, new_pressure;
     int32_t new_count;
-    TEST_ASSERT_TRUE(obcp_read_float_parameter(23, &avg_temp));
+    TEST_ASSERT_TRUE(mock_obcp_read_float_parameter(23, &avg_temp));
     TEST_ASSERT_FLOAT_WITHIN(0.01f, 22.5f, avg_temp);
-    TEST_ASSERT_TRUE(obcp_read_float_parameter(24, &new_pressure));
+    TEST_ASSERT_TRUE(mock_obcp_read_float_parameter(24, &new_pressure));
     TEST_ASSERT_FLOAT_WITHIN(0.1f, 110.0f, new_pressure);
-    TEST_ASSERT_TRUE(obcp_read_int_parameter(25, &new_count));
+    TEST_ASSERT_TRUE(mock_obcp_read_int_parameter(25, &new_count));
     TEST_ASSERT_EQUAL(6, new_count);
 }
 
@@ -179,11 +178,11 @@ void test_precompiledDatapool()
     int32_t int_val;
     float float_val;
     bool bool_val;
-    TEST_ASSERT_TRUE(obcp_read_int_parameter(100, &int_val));
+    TEST_ASSERT_TRUE(mock_obcp_read_int_parameter(100, &int_val));
     TEST_ASSERT_EQUAL(42, int_val);
-    TEST_ASSERT_TRUE(obcp_read_float_parameter(101, &float_val));
+    TEST_ASSERT_TRUE(mock_obcp_read_float_parameter(101, &float_val));
     TEST_ASSERT_FLOAT_WITHIN(0.01f, 3.14f, float_val);
-    TEST_ASSERT_TRUE(obcp_read_bool_parameter(102, &bool_val));
+    TEST_ASSERT_TRUE(mock_obcp_read_bool_parameter(102, &bool_val));
     TEST_ASSERT_TRUE(bool_val);
 }
 
@@ -191,7 +190,7 @@ void test_exceptionisthrownonfailedaccess()
 {
     for (uint32_t i = 0; i < MAX_DATAPOOL_ENTRIES; i++)
     {
-        TEST_ASSERT_TRUE(obcp_write_int_parameter(i, i * 10));
+        TEST_ASSERT_TRUE(mock_obcp_write_int_parameter(i, i * 10));
     }
 
     static const char *script =
@@ -216,12 +215,14 @@ void test_exceptionisthrownonfailedaccess()
 
     // Verify that the exception was caught by checking parameter 0 was set to 12345
     int32_t result;
-    TEST_ASSERT_TRUE(obcp_read_int_parameter(0, &result));
+    TEST_ASSERT_TRUE(mock_obcp_read_int_parameter(0, &result));
     TEST_ASSERT_EQUAL(12345, result);
 }
 
 int main()
 {
+    datapool_init_context();
+
     UNITY_BEGIN();
 
     RUN_TEST(test_intparameter);

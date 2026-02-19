@@ -10,8 +10,9 @@ extern char output_buffer[MAX_OUTPUT_SIZE];
 extern size_t output_length;
 extern bool write_should_fail;
 
-bool obcp_write(const char *text, size_t length);
+bool mock_obcp_write(const char *text, size_t length);
 void io_clear(void);
 void io_set_fail(bool should_fail);
+void io_init_context();
 
 #endif

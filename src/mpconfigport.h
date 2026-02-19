@@ -21,3 +21,21 @@
 #define MICROPY_FLOAT_IMPL                      (MICROPY_FLOAT_IMPL_FLOAT)
 #define MICROPY_PY_BUILTINS_FLOAT               (1)
 #define MICROPY_ERROR_REPORTING (MICROPY_ERROR_REPORTING_DETAILED)
+
+#ifdef OBCP_ENABLE_CONCURRENT_OBCPS
+// Enable support for concurrent OBCPs
+// The approach is derived from ESA's Micropython evolution for Leon processors,
+// executed within the scope of ESA Contract No. 4000137198/22/NL/MGu/kk.
+// A custom, non-OS dependent implementation of mp_state_ptr is provided
+// instead of the one used in the original ESA contract.
+
+void *mp_state_ptr(void);
+
+#define MP_STATE_PTR ((mp_state_ctx_t*)mp_state_ptr())
+#define MP_STATE_VM(x) (MP_STATE_PTR->vm.x)
+#define MP_STATE_MEM(x) (MP_STATE_PTR->mem.x)
+#define MP_STATE_THREAD(x) (MP_STATE_PTR->thread.x)
+#define MP_STATE_MAIN_THREAD(x) (MP_STATE_PTR->thread.x)
+#define MP_STATE_PORT MP_STATE_VM
+
+#endif

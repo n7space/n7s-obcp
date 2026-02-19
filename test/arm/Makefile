@@ -28,6 +28,7 @@ CFLAGS += -Wall -Og -mcpu=cortex-m3 -mthumb
 # ARM-specific sources
 SRC = startup.c main.c syscalls.c
 SRC += $(UNITY_DIR)/unity.c
+SRC += $(wildcard $(ENGINE_DIR)/*.c)
 SRC += $(wildcard $(EMBED_DIR)/*/*.c)
 SRC += $(wildcard $(EMBED_DIR)/*/*/*.c)
 SRC += $(wildcard $(MOD_DIR)/*/*.c)

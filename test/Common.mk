@@ -19,6 +19,7 @@ MPY_DIR = ../../src/micropython/mpy-cross/build
 MPY = $(MPY_DIR)/mpy-cross
 SRC_DIR = ../../src
 EMBED_DIR = $(SRC_DIR)/micropython_embed
+ENGINE_DIR = $(SRC_DIR)/obcp_engine
 MOD_DIR = $(SRC_DIR)/obcpmods
 MOCKS_DIR = ../mocks
 UNITY_DIR = ../unity
@@ -45,6 +46,7 @@ $(EMBED_GENHDR):
 # ============================================================================
 
 COMMON_CFLAGS = -I.
+COMMON_CFLAGS += -I$(ENGINE_DIR)
 COMMON_CFLAGS += -I$(UNITY_DIR)
 COMMON_CFLAGS += -I$(SRC_DIR)
 COMMON_CFLAGS += -I$(EMBED_DIR)
@@ -89,6 +91,7 @@ endef
 # ============================================================================
 
 COMMON_SRC = $(UNITY_DIR)/unity.c
+COMMON_SRC += $(wildcard $(ENGINE_DIR)/*.c)
 COMMON_SRC += $(wildcard $(EMBED_DIR)/*/*.c)
 COMMON_SRC += $(wildcard $(EMBED_DIR)/*/*/*.c)
 COMMON_SRC += $(wildcard $(MOD_DIR)/*/*.c)

@@ -28,14 +28,21 @@
 
 #include "py/obj.h"
 #include "py/runtime.h"
-#include "obcp_interface/obcpevents.h"
+#include "obcp_engine/obcpengine.h"
+
+// Not exposed in OBCP Engine header
+extern obcp_engine_context_t obcp_engine_context;
 
 // sendevent(event_id): send an event with the given integer ID
 static mp_obj_t obcpevents_sendevent(mp_obj_t event_id_obj)
 {
+    if (obcp_engine_context.obcp_send_event == NULL)
+    {
+        mp_raise_msg(&mp_type_RuntimeError, MP_ERROR_TEXT("obcp_send_event is not provided by the runtime"));
+    }
     mp_uint_t event_id = mp_obj_get_uint(event_id_obj);
 
-    obcp_send_event(event_id);
+    obcp_engine_context.obcp_send_event(event_id);
 
     return mp_const_none;
 }

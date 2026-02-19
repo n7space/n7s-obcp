@@ -1,11 +1,15 @@
 #include "io.h"
+#include "obcp_engine/obcpengine.h"
 #include <string.h>
+
+// Not exposed in OBCP Engine header
+extern obcp_engine_context_t obcp_engine_context;
 
 char output_buffer[MAX_OUTPUT_SIZE];
 size_t output_length = 0;
 bool write_should_fail = false;
 
-bool obcp_write(const char *text, size_t length)
+bool mock_obcp_write(const char *text, size_t length)
 {
     if (write_should_fail)
     {
@@ -33,4 +37,9 @@ void io_clear(void)
 void io_set_fail(bool should_fail)
 {
     write_should_fail = should_fail;
+}
+
+void io_init_context()
+{
+    obcp_engine_context.obcp_write = mock_obcp_write;
 }
