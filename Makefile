@@ -62,6 +62,17 @@ flat: embed
 		sed -i 's|#include\s*[<"]obcp_engine/\([^>"]*\)[>"]|#include "\1"|g' "$$file"; \
 		sed -i 's|#include\s*[<"]obcp_interface/\([^>"]*\)[>"]|#include "\1"|g' "$$file"; \
 	done
+	@echo "Adjusting defines to remove subdirectory references..."
+	@for file in $(FLAT_DIR)/*.c $(FLAT_DIR)/*.h; do \
+		sed -i 's|#define\s*\([A-Za-z_][A-Za-z0-9_]*\)\s*"py/\([^"]*\)"|#define \1 "\2"|g' "$$file"; \
+		sed -i 's|#define\s*\([A-Za-z_][A-Za-z0-9_]*\)\s*"extmod/\([^"]*\)"|#define \1 "\2"|g' "$$file"; \
+		sed -i 's|#define\s*\([A-Za-z_][A-Za-z0-9_]*\)\s*"shared/runtime/\([^"]*\)"|#define \1 "\2"|g' "$$file"; \
+		sed -i 's|#define\s*\([A-Za-z_][A-Za-z0-9_]*\)\s*"shared/\([^"]*\)"|#define \1 "\2"|g' "$$file"; \
+		sed -i 's|#define\s*\([A-Za-z_][A-Za-z0-9_]*\)\s*"port/\([^"]*\)"|#define \1 "\2"|g' "$$file"; \
+		sed -i 's|#define\s*\([A-Za-z_][A-Za-z0-9_]*\)\s*"genhdr/\([^"]*\)"|#define \1 "\2"|g' "$$file"; \
+		sed -i 's|#define\s*\([A-Za-z_][A-Za-z0-9_]*\)\s*"obcp_engine/\([^"]*\)"|#define \1 "\2"|g' "$$file"; \
+		sed -i 's|#define\s*\([A-Za-z_][A-Za-z0-9_]*\)\s*"obcp_interface/\([^"]*\)"|#define \1 "\2"|g' "$$file"; \
+	done
 	@echo "Flat directory created successfully at $(FLAT_DIR)"
 
 mpy-cross:
