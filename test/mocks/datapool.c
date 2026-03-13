@@ -58,6 +58,33 @@ bool mock_obcp_write_int_parameter(const uint32_t id, const int32_t value)
     return false;
 }
 
+bool mock_obcp_read_enum_parameter(const uint32_t id, int32_t *value)
+{
+    if (value == NULL)
+    {
+        return false;
+    }
+    datapool_entry_t *entry = datapool_find_or_create_entry(id, DATAPOOL_TYPE_ENUM);
+    if (entry && entry->type == DATAPOOL_TYPE_ENUM)
+    {
+        *value = entry->value.enum_value;
+        return true;
+    }
+    return false;
+}
+
+bool mock_obcp_write_enum_parameter(const uint32_t id, const int32_t value)
+{
+    datapool_entry_t *entry = datapool_find_or_create_entry(id, DATAPOOL_TYPE_ENUM);
+    if (entry)
+    {
+        entry->type = DATAPOOL_TYPE_ENUM;
+        entry->value.enum_value = value;
+        return true;
+    }
+    return false;
+}
+
 bool mock_obcp_read_float_parameter(const uint32_t id, float *value)
 {
     if (value == NULL)
@@ -122,6 +149,8 @@ void datapool_init_context()
 {
     obcp_engine_context.obcp_read_int_parameter = mock_obcp_read_int_parameter;
     obcp_engine_context.obcp_write_int_parameter = mock_obcp_write_int_parameter;
+    obcp_engine_context.obcp_read_enum_parameter = mock_obcp_read_enum_parameter;
+    obcp_engine_context.obcp_write_enum_parameter = mock_obcp_write_enum_parameter;
     obcp_engine_context.obcp_read_float_parameter = mock_obcp_read_float_parameter;
     obcp_engine_context.obcp_write_float_parameter = mock_obcp_write_float_parameter;
     obcp_engine_context.obcp_read_bool_parameter = mock_obcp_read_bool_parameter;

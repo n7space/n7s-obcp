@@ -106,17 +106,17 @@ void test_enumValues()
         "MODE_IDLE = 0\n"
         "MODE_ACTIVE = 1\n"
         "MODE_ERROR = 2\n"
-        "mode = obcpdatapool.readintparameter(10)\n"
+        "mode = obcpdatapool.readenumparameter(10)\n"
         "if mode == MODE_IDLE:\n"
         "    new_mode = MODE_ACTIVE\n"
         "elif mode == MODE_ACTIVE:\n"
         "    new_mode = MODE_ERROR\n"
         "else:\n"
         "    new_mode = MODE_IDLE\n"
-        "obcpdatapool.writeintparameter(10, new_mode)\n";
+        "obcpdatapool.writeenumparameter(10, new_mode)\n";
 
     // C sets initial value
-    mock_obcp_write_int_parameter(10, (int)MODE_IDLE);
+    mock_obcp_write_enum_parameter(10, (int)MODE_IDLE);
 
     int stack_top;
     mp_embed_init(&heap[0], sizeof(heap), &stack_top);
@@ -125,7 +125,7 @@ void test_enumValues()
 
     // C verifies the result: should be MODE_ACTIVE (1)
     int32_t mode;
-    TEST_ASSERT_TRUE(mock_obcp_read_int_parameter(10, &mode));
+    TEST_ASSERT_TRUE(mock_obcp_read_enum_parameter(10, &mode));
     TEST_ASSERT_EQUAL(MODE_ACTIVE, (Test_Modes_Enum)mode);
 }
 
