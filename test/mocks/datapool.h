@@ -13,12 +13,14 @@ typedef struct
     enum
     {
         DATAPOOL_TYPE_INT,
+        DATAPOOL_TYPE_ENUM,
         DATAPOOL_TYPE_FLOAT,
         DATAPOOL_TYPE_BOOL
     } type;
     union
     {
         int32_t int_value;
+        int32_t enum_value;
         float float_value;
         bool bool_value;
     } value;
@@ -31,6 +33,8 @@ datapool_entry_t *datapool_find_or_create_entry(uint32_t id, int type);
 
 bool mock_obcp_read_int_parameter(const uint32_t id, int32_t *value);
 bool mock_obcp_write_int_parameter(const uint32_t id, const int32_t value);
+bool mock_obcp_read_enum_parameter(const uint32_t id, int32_t *value);
+bool mock_obcp_write_enum_parameter(const uint32_t id, const int32_t value);
 bool mock_obcp_read_float_parameter(const uint32_t id, float *value);
 bool mock_obcp_write_float_parameter(const uint32_t id, const float value);
 bool mock_obcp_read_bool_parameter(const uint32_t id, bool *value);
