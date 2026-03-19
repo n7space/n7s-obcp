@@ -6,7 +6,7 @@
 # Note: ARM tests require cross-compiler and QEMU
 
 # List of test directories
-TEST_DIRS = events datapool packets time control io arm arm-freertos
+TEST_DIRS = events datapool packets time control io arm arm-freertos flat
 
 .PHONY: all clean test $(TEST_DIRS)
 
