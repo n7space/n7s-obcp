@@ -2,13 +2,13 @@
 # The MIT License (MIT)
 # Copyright (c) 2026 N7 Space sp. z o.o.
 #
-# Test of compilation wit a flattened file structure
+# Test of compilation with a flattened file structure
 
 include ../Common.mk
 
 CLEAN_BUILD_DIR_NAME = native-build
 BUILD_DIR = $(abspath $(CURDIR))/$(CLEAN_BUILD_DIR_NAME)
-CFLAGS = $(COMMON_CFLAGS)
+CFLAGS = $(COMMON_CFLAGS) -I$(FLAT_DIR)
 
 # ============================================================================
 # Flattened source, test and mocks
